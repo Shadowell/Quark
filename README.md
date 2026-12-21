@@ -77,10 +77,18 @@ Instead of overwhelming users with manual `Team / Fast / Plan` switches or rigid
 | **Growth & Extensions** | SEO Audit & Auto-Optimization | ⏳ Not Implemented | Extensible Panel Slot reserved under toolbar `更多` |
 | **Growth & Extensions** | GEO (Generative Engine Optimization) | ⏳ Not Implemented | Extensible Panel Slot reserved under toolbar `更多` |
 | **Growth & Extensions** | Ads / Google Ads Campaign Assistant | ⏳ Not Implemented | Extensible Panel Slot reserved under toolbar `更多` |
+| **Future Enhancements** | Platform Membership Tiers (Free / Pro / Team) | ⏳ Not Implemented | Subscription plans, monthly credit resets, quotas & team seats (currently guest `$10`, signup bonus & BYOK only) |
+| **Future Enhancements** | Online Subscription & Top-Up Payments (Stripe / Alipay / WeChat Pay) | ⏳ Not Implemented | Platform membership billing, credit pack top-ups, idempotent webhooks, invoices & refunds |
+| **Future Enhancements** | Open Multi-Plugin System (Plugin / MCP Marketplace) | ⏳ Not Implemented | Upgrade `更多` Panel Slots to a standard frontend/backend plugin & MCP/Webhook protocol |
+| **Future Enhancements** | Global OAuth & Email Verification (Google / Outlook / GitHub) | ⏳ Not Implemented | Support Google, Microsoft Outlook, GitHub OAuth & verified email/Magic Link — plus one-click hosted Auth for generated apps |
+| **Future Enhancements** | Payments & Subscriptions Plugin (Stripe / Checkout) | ⏳ Not Implemented | One-click checkout, subscription webhooks & order dashboard on top of `app_records` |
+| **Future Enhancements** | Project Asset Library & AI Image Generation Pipeline | ⏳ Not Implemented | Visual asset tab built on `project_assets` (replace, WebP compression, preload) + on-demand image generation |
 | **Future Enhancements** | Multi-Model Selector Re-Enabled & Per-Agent Routing | ⏳ Not Implemented | 4-model registry already built; hidden via `ENABLED_GEMINI_MODELS` |
 | **Future Enhancements** | Automatic Per-Domain HTTPS Cert Issuance (Custom Domains) | ⏳ Not Implemented | DNS verification live; automatic ACME cert provisioning pending |
-| **Future Enhancements** | Preview Visual Element Picker (Click-to-Edit) | ⏳ Not Implemented | Select DOM element directly inside Preview to guide patches |
+| **Future Enhancements** | Multi-Environment Publishing (Preview / Prod) | ⏳ Not Implemented | Isolated staging preview vs production promotion workflow |
+| **Future Enhancements** | Preview Visual Element Picker (Click-to-Edit) | ⏳ Not Implemented | Select DOM element directly inside Preview to guide patches + automated visual/logic QA checks |
 | **Future Enhancements** | Race Mode (Parallel Multi-Variant Generation) | ⏳ Not Implemented | Run 2+ candidates side-by-side and pick the winner |
+| **Future Enhancements** | Two-Way GitHub Sync & Inline Team Review Comments | ⏳ Not Implemented | Auto-sync version snapshots to user GitHub repos (Commit/PR) & pinned preview feedback |
 | **Future Enhancements** | Scheduled Tasks & Cron Automations | ⏳ Not Implemented | Deferred past MVP |
 | **Future Enhancements** | External OAuth Connectors (GitHub / Stripe / Supabase) | ⏳ Not Implemented | Deferred past MVP |
 | **Future Enhancements** | Voice Prompt Input | ⏳ Not Implemented | Deferred past MVP |
