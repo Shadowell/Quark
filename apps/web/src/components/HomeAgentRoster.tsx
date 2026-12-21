@@ -123,106 +123,160 @@ export const EXTENSION_AGENTS: ReadonlyArray<AgentProfile> = [
 
 function AgentIcon({ id, className }: { id: AgentProfile['id']; className?: string }) {
   const baseProps = {
-    viewBox: '0 0 24 24',
+    viewBox: '0 0 40 40',
     fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.8,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
     className,
     'aria-hidden': true as const,
   };
 
   switch (id) {
     case 'maya':
-      // 产品蓝图圆规 + 四角灵感星芒
+      // 玫红主题：简洁短波波头 + 侧分刘海女生
       return (
         <svg {...baseProps}>
-          <circle cx="10.5" cy="6.2" r="2.1" fill="currentColor" fillOpacity="0.16" />
-          <path d="M9.4 8.1 5.2 19.5" />
-          <path d="M11.6 8.1 15.8 19.5" />
-          <path d="M7.1 14.3a8.8 8.8 0 0 0 6.8 0" />
-          <path
-            d="M18.6 3.5l.75 2.05L21.4 6.3l-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75.75-2.05z"
-            fill="currentColor"
-            fillOpacity="0.16"
-            strokeWidth="1.4"
-          />
+          {/* 肩部 */}
+          <path d="M6 40c1-7 6.5-11 14-11s13 4 14 11H6Z" fill="#E11D48" />
+          {/* 颈部 */}
+          <rect x="17" y="25" width="6" height="6" rx="2" fill="#F6D0B1" />
+          {/* 后发（圆润波波头） */}
+          <rect x="9.5" y="9" width="21" height="19" rx="10" fill="#4C1D3D" />
+          {/* 脸部 */}
+          <circle cx="20" cy="19.5" r="8.5" fill="#FDE4CF" />
+          {/* 侧分刘海 */}
+          <path d="M11.5 17.5c1-5.8 5-8.5 9.5-8.5 4.2 0 7.2 2.4 7.5 6.8-2.6-.2-5.2-1.4-7-3.4-1.8 2.8-5.4 4.6-10 5.1Z" fill="#4C1D3D" />
+          {/* 腮红 */}
+          <circle cx="15.3" cy="21.5" r="1.4" fill="#FDA4AF" opacity="0.65" />
+          <circle cx="24.7" cy="21.5" r="1.4" fill="#FDA4AF" opacity="0.65" />
+          {/* 眼睛与微笑 */}
+          <circle cx="16.8" cy="19.6" r="1.2" fill="#1E293B" />
+          <circle cx="23.2" cy="19.6" r="1.2" fill="#1E293B" />
+          <path d="M17.8 22.8c1.3 1.2 3.1 1.2 4.4 0" stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       );
     case 'leo':
-      // 等距三层建筑/数据库叠层与连接节点
+      // 靛蓝主题：利落短发 + 极简圆框眼镜男生
       return (
         <svg {...baseProps}>
-          <path
-            d="M12 3.2 20 7.4 12 11.6 4 7.4 12 3.2Z"
-            fill="currentColor"
-            fillOpacity="0.16"
-          />
-          <path d="m4 12 8 4.2 8-4.2" />
-          <path d="m4 16.6 8 4.2 8-4.2" />
-          <circle cx="12" cy="7.4" r="1.2" fill="currentColor" stroke="none" />
-          <path d="M4 7.4v4.6" strokeWidth="1.5" opacity="0.7" />
-          <path d="M20 7.4v4.6" strokeWidth="1.5" opacity="0.7" />
+          {/* 肩部 */}
+          <path d="M6 40c1-7 6.5-11 14-11s13 4 14 11H6Z" fill="#4F46E5" />
+          {/* 领口 */}
+          <path d="M16.5 29 20 33l3.5-4" fill="#EEF2FF" />
+          {/* 颈部 */}
+          <rect x="17" y="25" width="6" height="6" rx="2" fill="#F6D0B1" />
+          {/* 耳朵 */}
+          <circle cx="11.4" cy="19.8" r="2" fill="#FDE4CF" />
+          <circle cx="28.6" cy="19.8" r="2" fill="#FDE4CF" />
+          {/* 脸部 */}
+          <circle cx="20" cy="19.2" r="8.5" fill="#FDE4CF" />
+          {/* 利落短发 */}
+          <path d="M11.3 18.2c0-5.8 3.7-9.7 9-9.7 5.1 0 8.5 3.6 8.4 9.5-1.4-2.8-3.8-4.4-7.6-4.4-4 0-7.2 1.7-9.8 4.6Z" fill="#1E1B4B" />
+          {/* 圆框眼镜 */}
+          <circle cx="16.5" cy="19.5" r="2.8" stroke="#312E81" strokeWidth="1.4" fill="rgba(255,255,255,0.35)" />
+          <circle cx="23.5" cy="19.5" r="2.8" stroke="#312E81" strokeWidth="1.4" fill="rgba(255,255,255,0.35)" />
+          <path d="M19.3 19.5h1.4" stroke="#312E81" strokeWidth="1.4" strokeLinecap="round" />
+          {/* 眼睛与微笑 */}
+          <circle cx="16.5" cy="19.5" r="1.05" fill="#1E293B" />
+          <circle cx="23.5" cy="19.5" r="1.05" fill="#1E293B" />
+          <path d="M18 23.4c1.2.95 2.8.95 4 0" stroke="#1E293B" strokeWidth="1.35" strokeLinecap="round" />
         </svg>
       );
     case 'alex':
-      // 锐利代码双尖括号 + 居中流式闪电斜杠
+      // 钴蓝主题：头戴式蓝色耳机 + 清爽刘海工程师
       return (
         <svg {...baseProps}>
-          <rect
-            x="2.8"
-            y="4.2"
-            width="18.4"
-            height="15.6"
-            rx="4"
-            fill="currentColor"
-            fillOpacity="0.16"
-            strokeOpacity="0.45"
-          />
-          <path d="M8.6 9.3 5.9 12l2.7 2.7" />
-          <path d="M15.4 9.3 18.1 12l-2.7 2.7" />
-          <path d="M12.9 8.2 10.6 12.2h2.8l-2.3 3.6" strokeWidth="1.9" />
+          {/* 肩部 */}
+          <path d="M6 40c1-7 6.5-11 14-11s13 4 14 11H6Z" fill="#2563EB" />
+          {/* 颈部 */}
+          <rect x="17" y="25" width="6" height="6" rx="2" fill="#F6D0B1" />
+          {/* 耳机头梁 */}
+          <path d="M10.5 19.5a9.5 9.5 0 0 1 19 0" stroke="#2563EB" strokeWidth="2.8" strokeLinecap="round" />
+          {/* 脸部 */}
+          <circle cx="20" cy="19.5" r="8.4" fill="#FDE4CF" />
+          {/* 清爽刘海 */}
+          <path d="M11.6 17.5c.8-5.2 4.3-8.2 8.8-8.2 4.3 0 7.4 2.8 8 8-2.3-2.2-4.6-2.9-7.4-2.3-2.6.5-6 1.2-9.4 2.5Z" fill="#0F172A" />
+          {/* 耳机耳罩 */}
+          <rect x="8.8" y="16.8" width="3.6" height="6.2" rx="1.8" fill="#1D4ED8" />
+          <rect x="27.6" y="16.8" width="3.6" height="6.2" rx="1.8" fill="#1D4ED8" />
+          {/* 眼睛与微笑 */}
+          <circle cx="16.8" cy="19.8" r="1.2" fill="#1E293B" />
+          <circle cx="23.2" cy="19.8" r="1.2" fill="#1E293B" />
+          <path d="M17.8 23.1c1.3 1.1 3.1 1.1 4.4 0" stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       );
     case 'sam':
-      // 六边形自愈护盾 + 精准校验对勾与脉冲点
+      // 琥珀橙主题：鸭舌帽质检守护者
       return (
         <svg {...baseProps}>
-          <path
-            d="M12 2.8 19.6 6.8v6.1c0 4.4-3.2 7.3-7.6 8.5-4.4-1.2-7.6-4.1-7.6-8.5V6.8L12 2.8Z"
-            fill="currentColor"
-            fillOpacity="0.16"
-          />
-          <path d="m8.6 12.1 2.3 2.4 4.7-4.8" strokeWidth="2" />
-          <circle cx="12" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+          {/* 肩部 */}
+          <path d="M6 40c1-7 6.5-11 14-11s13 4 14 11H6Z" fill="#D97706" />
+          {/* 颈部 */}
+          <rect x="17" y="25" width="6" height="6" rx="2" fill="#F6D0B1" />
+          {/* 耳朵 */}
+          <circle cx="11.5" cy="20.2" r="2" fill="#FDE4CF" />
+          <circle cx="28.5" cy="20.2" r="2" fill="#FDE4CF" />
+          {/* 脸部 */}
+          <circle cx="20" cy="20" r="8.4" fill="#FDE4CF" />
+          {/* 帽冠 */}
+          <path d="M11.3 16.5c.3-5.2 4-8.4 8.7-8.4 4.7 0 8.4 3.2 8.7 8.4H11.3Z" fill="#D97706" />
+          {/* 帽檐 */}
+          <path d="M10.5 16.3h19c1.2 0 1.6 1.8.2 2.1H10.3c-1.4-.3-1-2.1.2-2.1Z" fill="#B45309" />
+          {/* 帽扣 */}
+          <circle cx="20" cy="8.2" r="1.1" fill="#B45309" />
+          {/* 眼睛与微笑 */}
+          <circle cx="16.8" cy="20.6" r="1.2" fill="#1E293B" />
+          <circle cx="23.2" cy="20.6" r="1.2" fill="#1E293B" />
+          <path d="M17.8 23.8c1.3 1.15 3.1 1.15 4.4 0" stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       );
     case 'nova':
-      // 三柱阶梯增长柱状图 + 上扬趋势星弧
+      // 青碧主题：高丸子头数据分析师
       return (
         <svg {...baseProps}>
-          <rect x="4" y="13.5" width="3.8" height="6.5" rx="1.1" fill="currentColor" fillOpacity="0.16" />
-          <rect x="10.1" y="10" width="3.8" height="10" rx="1.1" fill="currentColor" fillOpacity="0.16" />
-          <rect x="16.2" y="6.2" width="3.8" height="13.8" rx="1.1" fill="currentColor" fillOpacity="0.16" />
-          <path d="M4.2 10.8C8.2 9.4 11.4 7 15.8 3.8" />
-          <path d="M13 3.6h3.2v3.2" />
+          {/* 肩部 */}
+          <path d="M6 40c1-7 6.5-11 14-11s13 4 14 11H6Z" fill="#0D9488" />
+          {/* 颈部 */}
+          <rect x="17" y="25" width="6" height="6" rx="2" fill="#F6D0B1" />
+          {/* 高丸子头 */}
+          <circle cx="20" cy="8.2" r="4.3" fill="#134E4A" />
+          {/* 发圈 */}
+          <path d="M16.5 11.4c1.2-.7 5.8-.7 7 0" stroke="#14B8A6" strokeWidth="1.6" strokeLinecap="round" />
+          {/* 脸部 */}
+          <circle cx="20" cy="19.8" r="8.4" fill="#FDE4CF" />
+          {/* 齐弧刘海 */}
+          <path d="M11.6 18c.8-5.1 4.2-7.8 8.4-7.8s7.6 2.7 8.4 7.8c-2.6-2-5.4-3-8.4-3s-5.8 1-8.4 3Z" fill="#134E4A" />
+          {/* 腮红 */}
+          <circle cx="15.3" cy="21.8" r="1.3" fill="#FDA4AF" opacity="0.55" />
+          <circle cx="24.7" cy="21.8" r="1.3" fill="#FDA4AF" opacity="0.55" />
+          {/* 眼睛与微笑 */}
+          <circle cx="16.8" cy="20" r="1.15" fill="#1E293B" />
+          <circle cx="23.2" cy="20" r="1.15" fill="#1E293B" />
+          <path d="M17.9 23.2c1.2 1.1 3 1.1 4.2 0" stroke="#1E293B" strokeWidth="1.35" strokeLinecap="round" />
         </svg>
       );
     case 'vega':
-      // 轨道雷达球体 + 右上定位信标星
+      // 品紫主题：微斜贝雷帽 + 柔和中发探索专家
       return (
         <svg {...baseProps}>
-          <circle cx="11" cy="13" r="6.8" fill="currentColor" fillOpacity="0.16" />
-          <ellipse cx="11" cy="13" rx="3" ry="6.8" strokeWidth="1.4" />
-          <path d="M4.5 13h13" strokeWidth="1.4" />
-          <path d="M6.4 8.7c2.4-2.1 6.8-3.6 10.8-2.9" strokeWidth="1.5" opacity="0.8" />
-          <path
-            d="M19 3.2l.65 1.7 1.7.65-1.7.65L19 7.9l-.65-1.7-1.7-.65 1.7-.65.65-1.7Z"
-            fill="currentColor"
-            fillOpacity="0.25"
-            strokeWidth="1.3"
-          />
+          {/* 肩部 */}
+          <path d="M6 40c1-7 6.5-11 14-11s13 4 14 11H6Z" fill="#C026D3" />
+          {/* 颈部 */}
+          <rect x="17" y="25" width="6" height="6" rx="2" fill="#F6D0B1" />
+          {/* 柔和中发 */}
+          <rect x="9.8" y="12" width="20.4" height="17" rx="9" fill="#581C87" />
+          {/* 脸部 */}
+          <circle cx="20" cy="20" r="8.3" fill="#FDE4CF" />
+          {/* 微斜贝雷帽 */}
+          <g transform="rotate(-11 20 12.5)">
+            <ellipse cx="20" cy="11.8" rx="10.2" ry="4.4" fill="#C026D3" />
+            <circle cx="20.5" cy="7.2" r="1.2" fill="#A21CAF" />
+          </g>
+          {/* 腮红 */}
+          <circle cx="15.3" cy="21.9" r="1.3" fill="#F5D0FE" opacity="0.85" />
+          <circle cx="24.7" cy="21.9" r="1.3" fill="#F5D0FE" opacity="0.85" />
+          {/* 眼睛与微笑 */}
+          <circle cx="16.8" cy="20.2" r="1.15" fill="#1E293B" />
+          <circle cx="23.2" cy="20.2" r="1.15" fill="#1E293B" />
+          <path d="M17.9 23.4c1.2 1.05 3 1.05 4.2 0" stroke="#1E293B" strokeWidth="1.35" strokeLinecap="round" />
         </svg>
       );
   }
@@ -266,12 +320,12 @@ export function HeroTeamCard({ onSelectAgent }: { onSelectAgent: (agent: AgentPr
           >
             <span
               className={cn(
-                'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105',
+                'flex h-10 w-10 shrink-0 items-end justify-center overflow-hidden rounded-xl transition-transform group-hover:scale-105',
                 member.avatarBg,
                 member.avatarInk
               )}
             >
-              <AgentIcon id={member.id} className="h-4 w-4" />
+              <AgentIcon id={member.id} className="h-full w-full" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1">
@@ -339,8 +393,14 @@ export function AgentMatrixSection({ onTryAgent }: { onTryAgent: (prompt: string
                   {agent.name}
                 </h3>
               </div>
-              <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl shadow-xs', agent.avatarBg, agent.avatarInk)}>
-                <AgentIcon id={agent.id} className="h-5 w-5" />
+              <span
+                className={cn(
+                  'flex h-11 w-11 shrink-0 items-end justify-center overflow-hidden rounded-xl shadow-xs',
+                  agent.avatarBg,
+                  agent.avatarInk
+                )}
+              >
+                <AgentIcon id={agent.id} className="h-full w-full" />
               </span>
             </div>
 
