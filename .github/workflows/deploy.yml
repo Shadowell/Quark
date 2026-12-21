@@ -1,0 +1,85 @@
+name: CI & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: quark-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.1.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+  deploy:
+    name: Deploy to Tokyo VPS
+    needs: ci
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH key
+        env:
+          TOKYO_SSH_KEY: ${{ secrets.TOKYO_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${TOKYO_SSH_KEY}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+
+      - name: Pull latest main and rebuild Quark container
+        env:
+          TOKYO_HOST: ${{ secrets.TOKYO_HOST }}
+          TOKYO_USER: ${{ secrets.TOKYO_USER }}
+        run: |
+          set -euo pipefail
+          ssh \
+            -i ~/.ssh/id_deploy \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=accept-new \
+            -o ConnectTimeout=15 \
+            "${TOKYO_USER}@${TOKYO_HOST}" \
+            'set -euo pipefail; cd /opt/quark && git fetch origin main && git reset --hard origin/main && docker compose -f docker-compose.yml -f docker-compose.tokyo.yml up -d --build quark'
+
+      - name: Verify production health endpoint
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 12 --retry-delay 3 --retry-all-errors https://quark.notenap.com/api/health
+          echo
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

@@ -1,0 +1,17 @@
+# Tokyo VPS 共存部署覆盖配置（不启动内置 Caddy，由宿主机 Nginx + stream SNI 反代）
+# 使用方式：
+#   docker compose -f docker-compose.yml -f docker-compose.tokyo.yml up -d --build
+services:
+  quark:
+    ports:
+      - "127.0.0.1:3001:3001"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  caddy:
+    profiles:
+      - standalone-caddy

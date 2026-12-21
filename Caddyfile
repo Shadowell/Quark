@@ -1,0 +1,11 @@
+{$QUARK_DOMAIN} {
+  encode zstd gzip
+
+  # Disable buffering for SSE multi-agent streaming endpoints
+  @sse path /api/projects/*/chat
+  reverse_proxy @sse quark:3001 {
+    flush_interval -1
+  }
+
+  reverse_proxy quark:3001
+}

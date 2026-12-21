@@ -1,0 +1,16 @@
+{
+  "name": "quark",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @quark/server --filter @quark/web dev",
+    "build": "pnpm --filter @quark/web build && pnpm --filter @quark/server build",
+    "typecheck": "pnpm --filter @quark/server typecheck && pnpm --filter @quark/web typecheck",
+    "test": "pnpm --filter @quark/server test",
+    "start": "pnpm --filter @quark/server start"
+  }
+}
