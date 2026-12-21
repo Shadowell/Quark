@@ -26,7 +26,7 @@
 
 ## Overview
 
-**Quark** is a cloud-hosted, multi-agent web application builder inspired by Atoms. Describe what you want in natural language (or attach reference screenshots/wireframes), and Quark's backend multi-agent team automatically plans, architects, writes multi-file React 19 + TypeScript + Tailwind code, compiles it with server-side `esbuild`, self-heals compile/runtime errors, and publishes your app to a live wildcard HTTPS subdomain (`https://<prefix>.quark.notenap.com`).
+**Quark** is a cloud-hosted, multi-agent web application builder. Describe what you want in natural language (or attach reference screenshots/wireframes), and Quark's backend multi-agent team automatically plans, architects, writes multi-file React 19 + TypeScript + Tailwind code, compiles it with server-side `esbuild`, self-heals compile/runtime errors, and publishes your app to a live wildcard HTTPS subdomain (`https://<prefix>.quark.notenap.com`).
 
 ### Core Product Principle: Smart Inside, Simple Outside
 
@@ -53,7 +53,7 @@ Instead of overwhelming users with manual `Team / Fast / Plan` switches or rigid
 | **AI & Multimodality** | Multimodal Reference Image Upload | ✅ Done | Up to 3 PNG/JPEG/WebP images (≤ 5MB each) via Gemini `inlineData` |
 | **Design & Landing Pages** | 6 Flagship Landing Page Style Presets | ✅ Done | `auto` / `luxury` / `flagship` / `ev_future` / `pro_cinema` / `clean` |
 | **Design & Landing Pages** | Flagship Editorial Prompt Spec & Premium Typography | ✅ Done | Full-bleed hero, spec storytelling, `Playfair Display` & `Noto Serif SC` |
-| **Design & Landing Pages** | Rich Atoms-Inspired Multi-Agent Homepage & Logo `#06` | ✅ Done | Asymmetric hero + AI team roster, 3D flip metrics, Bento cards, 6 use cases, comparison table, FAQ, dark footer, and Modular Monolith `#06` emblem |
+| **Design & Landing Pages** | Editorial Multi-Agent Homepage & Logo `#06` | ✅ Done | Asymmetric hero + AI team roster, 3D flip metrics, Bento cards, 6 use cases, comparison table, FAQ, dark footer, and Modular Monolith `#06` emblem |
 | **Design & Landing Pages** | 12 Multi-Photo Interactive Showcase Templates (≥ 4 Photos Each) | ✅ Done | 48 curated local compressed JPEGs across brand landing pages, D2C stores, ERP/CRM/ops, and full-stack tools with live Bento galleries & engineering tab |
 | **Design & Landing Pages** | 5 Global Page Skins (`ivory` / `sand` / `glacier` / `obsidian` / `emerald`) | ✅ Done | Header `SkinPicker` with `localStorage` persistence; code pane stays dark |
 | **Build, Preview & Code** | Server-Side `esbuild` Virtual-FS Bundler | ✅ Done | Fast multi-file React 19 + TSX + CSS → self-contained HTML |
