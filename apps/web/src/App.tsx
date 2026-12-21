@@ -225,9 +225,26 @@ export function App() {
     });
   }, []);
 
-  const handleUserBalanceChange = useCallback((balanceUsd: number) => {
-    setUser((prev) => (prev ? { ...prev, balanceUsd } : prev));
-  }, []);
+  const handleUsageCharged = useCallback(
+    (balanceUsd: number | undefined, costDeltaUsd: number, billingSource?: string) => {
+      const round6 = (n: number) => Math.round(n * 1_000_000) / 1_000_000;
+      const safeDelta = Number.isFinite(costDeltaUsd) && costDeltaUsd > 0 ? costDeltaUsd : 0;
+      setUser((prev) => {
+        if (!prev) return prev;
+        const nextBalance =
+          billingSource !== 'byok' && typeof balanceUsd === 'number'
+            ? round6(balanceUsd)
+            : prev.balanceUsd;
+        const nextSpent = round6((prev.totalSpentUsd ?? 0) + safeDelta);
+        return {
+          ...prev,
+          balanceUsd: nextBalance,
+          totalSpentUsd: nextSpent,
+        };
+      });
+    },
+    []
+  );
 
   return (
     <>
@@ -250,7 +267,7 @@ export function App() {
           pendingInitial={pendingInitial}
           onClearPendingInitial={() => setPendingInitial(null)}
           onBackHome={backHome}
-          onUserBalanceChange={handleUserBalanceChange}
+          onUsageCharged={handleUsageCharged}
           onQuotaExceeded={handleQuotaExceeded}
           onOpenAuth={(tab) => setAuthModal({ open: true, tab, quotaNotice: null })}
           onOpenBilling={() => setBillingOpen(true)}

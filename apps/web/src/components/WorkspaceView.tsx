@@ -7,6 +7,7 @@ import {
   History,
   LayoutGrid,
   Loader2,
+  ReceiptText,
   Rocket,
 } from 'lucide-react';
 import {
@@ -38,7 +39,7 @@ import type {
 } from '../types';
 import { api, isQuotaError, streamChat } from '../lib/api';
 import type { SkinId } from '../lib/skins';
-import { cn } from '../lib/utils';
+import { cn, formatUsd } from '../lib/utils';
 import { AccountMenu } from './AccountMenu';
 import { BalancePill } from './BalancePill';
 import { ChatPane } from './ChatPane';
@@ -77,7 +78,11 @@ interface WorkspaceViewProps {
   pendingInitial: PendingInitialPrompt | null;
   onClearPendingInitial: () => void;
   onBackHome: () => void;
-  onUserBalanceChange: (balanceUsd: number) => void;
+  onUsageCharged: (
+    balanceUsd: number | undefined,
+    costDeltaUsd: number,
+    billingSource?: string
+  ) => void;
   onQuotaExceeded: (message: string) => void;
   onOpenAuth: (tab: 'login' | 'register') => void;
   onOpenBilling: () => void;
@@ -112,7 +117,7 @@ export function WorkspaceView({
   pendingInitial,
   onClearPendingInitial,
   onBackHome,
-  onUserBalanceChange,
+  onUsageCharged,
   onQuotaExceeded,
   onOpenAuth,
   onOpenBilling,
@@ -515,14 +520,28 @@ export function WorkspaceView({
               case 'usage_update': {
                 const agent = String(data.agent ?? 'Agent');
                 const costUsd = Number(data.costUsd ?? 0);
+                const billingSource =
+                  typeof data.billingSource === 'string' ? data.billingSource : undefined;
                 const durationMs =
                   typeof data.durationMs === 'number'
                     ? data.durationMs
                     : stepStartedAt.has(agent)
                       ? Date.now() - stepStartedAt.get(agent)!
                       : undefined;
-                if (typeof data.balanceUsd === 'number') {
-                  onUserBalanceChange(data.balanceUsd);
+                const nextBalance =
+                  typeof data.balanceUsd === 'number' ? data.balanceUsd : undefined;
+                onUsageCharged(nextBalance, costUsd, billingSource);
+                if (Number.isFinite(costUsd) && costUsd > 0) {
+                  setProject((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          totalSpentUsd:
+                            Math.round(((prev.totalSpentUsd ?? 0) + costUsd) * 1_000_000) /
+                            1_000_000,
+                        }
+                      : prev
+                  );
                 }
                 updateAgent((m, trace) => {
                   trace.usages.push({
@@ -534,8 +553,7 @@ export function WorkspaceView({
                     thoughtsTokens: Number(data.thoughtsTokens ?? 0),
                     costUsd,
                     durationMs,
-                    billingSource:
-                      typeof data.billingSource === 'string' ? data.billingSource : undefined,
+                    billingSource,
                   });
                   return { ...m, liveTrace: trace };
                 });
@@ -615,7 +633,7 @@ export function WorkspaceView({
       thinkingLevel,
       activeTab,
       loadFilesForVersion,
-      onUserBalanceChange,
+      onUsageCharged,
       onQuotaExceeded,
       onNotifyError,
     ]
@@ -663,16 +681,60 @@ export function WorkspaceView({
     try {
       const res = await api.saveVersionFiles(projectId, activeVersion.id, updatedFiles);
       setFiles(updatedFiles);
-      if (res.ok && res.version?.buildStatus !== 'error') {
+
+      const savedVer = res.version;
+      const forkedNewVersion = Boolean(savedVer && savedVer.id !== activeVersion.id);
+      const isOk = Boolean(res.ok && savedVer?.buildStatus !== 'error');
+      const errText = res.error || savedVer?.buildError || '编译失败';
+
+      if (forkedNewVersion && savedVer) {
+        const nextEntry: VersionSummary = {
+          id: savedVer.id,
+          versionNum: savedVer.versionNum,
+          summary: savedVer.summary || `手动编辑代码（基于 v${activeVersion.versionNum}）`,
+          buildStatus: isOk ? 'success' : 'error',
+          buildError: isOk ? null : errText,
+          createdAt: savedVer.createdAt || new Date().toISOString(),
+        };
+
+        setVersions((prev) => {
+          const filtered = prev.filter((v) => v.id !== nextEntry.id);
+          return [nextEntry, ...filtered].sort((a, b) => b.versionNum - a.versionNum);
+        });
+        setSelectedVersionId(nextEntry.id);
+
+        if (isOk) {
+          setProject((prev) =>
+            prev ? { ...prev, currentVersionId: nextEntry.id } : prev
+          );
+          setRefreshKey((k) => k + 1);
+          onNotifySuccess(
+            `已保存为新版本 v${nextEntry.versionNum} 并刷新预览，点击右上角「更新」可同步到线上`
+          );
+        } else {
+          setCodeBuildError(errText);
+          onNotifyError(
+            `已保存为草稿 v${nextEntry.versionNum}，但编译存在错误（线上版本未受影响）`
+          );
+        }
+        return;
+      }
+
+      if (isOk) {
         setVersions((prev) =>
           prev.map((v) =>
             v.id === activeVersion.id ? { ...v, buildStatus: 'success', buildError: null } : v
           )
         );
+        const syncedId = savedVer?.id ?? activeVersion.id;
+        setProject((prev) =>
+          prev && prev.currentVersionId !== syncedId
+            ? { ...prev, currentVersionId: syncedId }
+            : prev
+        );
         setRefreshKey((k) => k + 1);
         onNotifySuccess('已保存并完成重编译，预览已刷新');
       } else {
-        const errText = res.error || res.version?.buildError || '编译失败';
         setCodeBuildError(errText);
         setVersions((prev) =>
           prev.map((v) =>
@@ -795,6 +857,18 @@ export function WorkspaceView({
               {project?.name || '加载中…'}
             </button>
           )}
+
+          {project && (
+            <button
+              type="button"
+              onClick={onOpenBilling}
+              title="查看当前项目与账户的逐节点 Token / 费用流水"
+              className="hidden sm:inline-flex h-6 shrink-0 items-center gap-1 rounded-full border skin-border skin-muted px-2 text-[10.5px] font-medium text-slate-600 transition hover:opacity-85 tabular-nums whitespace-nowrap dark:text-slate-300"
+            >
+              <ReceiptText className="h-3 w-3 opacity-70" />
+              <span>已耗 {formatUsd(project.totalSpentUsd ?? 0)}</span>
+            </button>
+          )}
         </div>
 
         {/* Center: View Tabs */}
@@ -861,7 +935,13 @@ export function WorkspaceView({
               ) : (
                 <Rocket className="h-3.5 w-3.5" />
               )}
-              <span className="hidden sm:inline">Publish</span>
+              <span className="hidden sm:inline">
+                {publishStatus.isPublished
+                  ? publishStatus.hasUnpublishedChanges
+                    ? '更新'
+                    : '已发布'
+                  : '发布'}
+              </span>
             </button>
 
             <PublishPopover

@@ -96,6 +96,7 @@ export interface ProjectSummary {
   publishedUrl?: string | null;
   customDomain?: string | null;
   customDomainVerified?: boolean;
+  totalSpentUsd?: number;
   createdAt: string;
   updatedAt: string;
 }

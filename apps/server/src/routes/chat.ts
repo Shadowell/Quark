@@ -115,6 +115,38 @@ async function allocateUniqueShortSlug(): Promise<string> {
   return generateShortPrefix(10);
 }
 
+export interface ManualSavePlan {
+  forkNewVersion: boolean;
+  updateCurrentVersionId: boolean;
+  summary: string | null;
+}
+
+/**
+ * 决定手动保存代码时是「分叉新版本保护线上版本」还是「原地更新未发布草稿」。
+ */
+export function resolveManualSavePlan(params: {
+  publishedVersionId: string | null;
+  currentVersionId: string | null;
+  targetVersionId: string;
+  targetVersionNum: number;
+  buildOk: boolean;
+}): ManualSavePlan {
+  const isEditingPublished =
+    params.publishedVersionId !== null && params.publishedVersionId === params.targetVersionId;
+  if (isEditingPublished) {
+    return {
+      forkNewVersion: true,
+      updateCurrentVersionId: params.buildOk,
+      summary: `手动编辑代码（基于 v${params.targetVersionNum}）`,
+    };
+  }
+  return {
+    forkNewVersion: false,
+    updateCurrentVersionId: params.buildOk && params.currentVersionId !== params.targetVersionId,
+    summary: null,
+  };
+}
+
 async function ensureOwnedProject(userId: string, projectId: string) {
   const db = getDb();
   const [project] = await db
@@ -560,6 +592,73 @@ chatRoutes.put('/:id/versions/:versionId/files', async (c) => {
     files: nextFiles,
   });
 
+  const savePlan = resolveManualSavePlan({
+    publishedVersionId: project.publishedVersionId,
+    currentVersionId: project.currentVersionId,
+    targetVersionId: version.id,
+    targetVersionNum: version.versionNum,
+    buildOk: bundleResult.ok,
+  });
+
+  if (savePlan.forkNewVersion) {
+    const newVersion = await db.transaction(async (tx) => {
+      const [maxRow] = await tx
+        .select({ maxNum: max(versions.versionNum) })
+        .from(versions)
+        .where(eq(versions.projectId, project.id));
+      const nextVersionNum = (maxRow?.maxNum ?? version.versionNum) + 1;
+
+      const [created] = await tx
+        .insert(versions)
+        .values({
+          projectId: project.id,
+          versionNum: nextVersionNum,
+          summary: savePlan.summary ?? `手动编辑代码（基于 v${version.versionNum}）`,
+          bundleHtml: bundleResult.ok ? bundleResult.html : null,
+          buildStatus: bundleResult.ok ? 'success' : 'error',
+          buildError: bundleResult.ok ? null : bundleResult.error,
+        })
+        .returning();
+
+      const createdVer = created!;
+      if (nextFiles.length > 0) {
+        await tx.insert(projectFiles).values(
+          nextFiles.map((f) => ({
+            versionId: createdVer.id,
+            path: f.path,
+            content: f.content,
+          }))
+        );
+      }
+
+      const projectUpdate: { updatedAt: Date; currentVersionId?: string } = {
+        updatedAt: new Date(),
+      };
+      if (savePlan.updateCurrentVersionId) {
+        projectUpdate.currentVersionId = createdVer.id;
+      }
+      await tx.update(projects).set(projectUpdate).where(eq(projects.id, project.id));
+
+      return createdVer;
+    });
+
+    const previewUrl = `/preview/${project.id}/${newVersion.id}`;
+    return c.json({
+      ok: bundleResult.ok,
+      createdNewVersion: true,
+      version: {
+        id: newVersion.id,
+        versionNum: newVersion.versionNum,
+        summary: newVersion.summary,
+        buildStatus: newVersion.buildStatus,
+        buildError: newVersion.buildError,
+        previewUrl,
+        createdAt: newVersion.createdAt.toISOString(),
+      },
+      ...(bundleResult.ok ? {} : { error: bundleResult.error, errors: bundleResult.errors }),
+    });
+  }
+
   await db.transaction(async (tx) => {
     await tx.delete(projectFiles).where(eq(projectFiles.versionId, version.id));
     if (nextFiles.length > 0) {
@@ -581,12 +680,19 @@ chatRoutes.put('/:id/versions/:versionId/files', async (c) => {
       })
       .where(eq(versions.id, version.id));
 
-    await tx.update(projects).set({ updatedAt: new Date() }).where(eq(projects.id, project.id));
+    const projectUpdate: { updatedAt: Date; currentVersionId?: string } = {
+      updatedAt: new Date(),
+    };
+    if (savePlan.updateCurrentVersionId) {
+      projectUpdate.currentVersionId = version.id;
+    }
+    await tx.update(projects).set(projectUpdate).where(eq(projects.id, project.id));
   });
 
   const previewUrl = `/preview/${project.id}/${version.id}`;
   return c.json({
     ok: bundleResult.ok,
+    createdNewVersion: false,
     version: {
       id: version.id,
       versionNum: version.versionNum,
@@ -594,6 +700,7 @@ chatRoutes.put('/:id/versions/:versionId/files', async (c) => {
       buildStatus: bundleResult.ok ? 'success' : 'error',
       buildError: bundleResult.ok ? null : bundleResult.error,
       previewUrl,
+      createdAt: version.createdAt.toISOString(),
     },
     ...(bundleResult.ok ? {} : { error: bundleResult.error, errors: bundleResult.errors }),
   });

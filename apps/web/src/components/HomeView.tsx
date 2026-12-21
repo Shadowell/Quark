@@ -21,7 +21,7 @@ import type {
 } from '../types';
 import { QUICK_SCENARIO_PILLS, type ShowcaseTemplate } from '../data/showcaseTemplates';
 import type { SkinId } from '../lib/skins';
-import { formatRelativeTime } from '../lib/utils';
+import { formatRelativeTime, formatUsd } from '../lib/utils';
 import { AccountMenu } from './AccountMenu';
 import { BalancePill } from './BalancePill';
 import { Composer } from './Composer';
@@ -341,7 +341,10 @@ export function HomeView({
                       <div className="mt-4 flex items-center justify-between border-t skin-border pt-3">
                         <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 tabular-nums">
                           <Clock className="h-3 w-3" />
-                          {formatRelativeTime(project.updatedAt)}
+                          <span>{formatRelativeTime(project.updatedAt)}</span>
+                          {(project.totalSpentUsd ?? 0) > 0 && (
+                            <span>· 已耗 {formatUsd(project.totalSpentUsd ?? 0)}</span>
+                          )}
                         </span>
 
                         <div className="flex items-center gap-1">

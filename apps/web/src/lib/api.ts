@@ -124,7 +124,11 @@ export const api = {
   saveVersionFiles: (projectId: string, versionId: string, files: ProjectFileItem[]) =>
     requestJson<{
       ok: boolean;
-      version?: VersionSummary & { previewUrl?: string };
+      createdNewVersion?: boolean;
+      version?: Omit<VersionSummary, 'createdAt'> & {
+        createdAt?: string;
+        previewUrl?: string;
+      };
       error?: string;
       errors?: string[];
     }>(`/api/projects/${projectId}/versions/${versionId}/files`, {

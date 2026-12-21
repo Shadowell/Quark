@@ -257,7 +257,7 @@ export function PublishPopover({
         publishedVersionId: null,
         publishedUrl: null,
       });
-      onNotifySuccess('应用已下线');
+      onNotifySuccess('已取消发布，公网链接已停止访问（子域名前缀已为你保留）');
       await fetchInfo();
     } catch (err) {
       onNotifyError(err instanceof Error ? err.message : '下线失败');
@@ -769,15 +769,15 @@ export function PublishPopover({
                   type="button"
                   onClick={() => void handleUnpublish()}
                   disabled={unpublishing}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg bg-red-600 px-2.5 text-[11px] font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                  className="inline-flex h-7 items-center gap-1 rounded-full bg-red-600 px-3 text-[11px] font-medium text-white hover:bg-red-700 disabled:opacity-50"
                 >
                   {unpublishing && <Loader2 className="h-3 w-3 animate-spin" />}
-                  确认下线
+                  确认取消发布
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmUnpublish(false)}
-                  className="inline-flex h-7 items-center rounded-lg px-2 text-[11px] text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800"
+                  className="inline-flex h-7 items-center rounded-full px-2.5 text-[11px] text-slate-500 hover:bg-black/5 dark:text-slate-400 dark:hover:bg-white/10"
                 >
                   取消
                 </button>
@@ -786,9 +786,9 @@ export function PublishPopover({
               <button
                 type="button"
                 onClick={() => setConfirmUnpublish(true)}
-                className="inline-flex h-8 items-center rounded-lg px-2 text-xs font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                className="inline-flex h-8 items-center rounded-full border border-red-200/90 bg-red-50/90 px-3 text-xs font-medium text-red-600 transition hover:border-red-300 hover:bg-red-100 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-950/80"
               >
-                下线
+                取消发布
               </button>
             ))}
         </div>

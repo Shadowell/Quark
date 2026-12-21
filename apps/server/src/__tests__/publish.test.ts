@@ -9,6 +9,7 @@ import {
   validateCustomDomain,
   validateSubdomainSlug,
 } from '../lib/domains.js';
+import { resolveManualSavePlan } from '../routes/chat.js';
 import { bundleApp } from '../services/bundler.js';
 
 describe('subdomain slug generation & validation', () => {
@@ -151,5 +152,81 @@ describe('host parsing & custom domain validation', () => {
     expect(res.html).toContain('window.location.origin !== "null"');
     expect(res.html).toContain('apiBase = window.location.origin');
     expect(res.html).toContain('https://quark.notenap.com');
+  });
+});
+
+describe('resolveManualSavePlan', () => {
+  it('forks a new version and advances currentVersionId when saving edits on a published version that builds cleanly', () => {
+    const plan = resolveManualSavePlan({
+      publishedVersionId: 'ver-1',
+      currentVersionId: 'ver-1',
+      targetVersionId: 'ver-1',
+      targetVersionNum: 1,
+      buildOk: true,
+    });
+    expect(plan).toEqual({
+      forkNewVersion: true,
+      updateCurrentVersionId: true,
+      summary: '手动编辑代码（基于 v1）',
+    });
+  });
+
+  it('forks a draft version without advancing currentVersionId when editing a published version fails to compile', () => {
+    const plan = resolveManualSavePlan({
+      publishedVersionId: 'ver-1',
+      currentVersionId: 'ver-1',
+      targetVersionId: 'ver-1',
+      targetVersionNum: 1,
+      buildOk: false,
+    });
+    expect(plan).toEqual({
+      forkNewVersion: true,
+      updateCurrentVersionId: false,
+      summary: '手动编辑代码（基于 v1）',
+    });
+  });
+
+  it('updates unpublished draft versions in place and syncs currentVersionId only on successful build', () => {
+    expect(
+      resolveManualSavePlan({
+        publishedVersionId: 'ver-1',
+        currentVersionId: 'ver-1',
+        targetVersionId: 'ver-2',
+        targetVersionNum: 2,
+        buildOk: true,
+      })
+    ).toEqual({
+      forkNewVersion: false,
+      updateCurrentVersionId: true,
+      summary: null,
+    });
+
+    expect(
+      resolveManualSavePlan({
+        publishedVersionId: 'ver-1',
+        currentVersionId: 'ver-1',
+        targetVersionId: 'ver-2',
+        targetVersionNum: 2,
+        buildOk: false,
+      })
+    ).toEqual({
+      forkNewVersion: false,
+      updateCurrentVersionId: false,
+      summary: null,
+    });
+
+    expect(
+      resolveManualSavePlan({
+        publishedVersionId: null,
+        currentVersionId: 'ver-2',
+        targetVersionId: 'ver-2',
+        targetVersionNum: 2,
+        buildOk: true,
+      })
+    ).toEqual({
+      forkNewVersion: false,
+      updateCurrentVersionId: false,
+      summary: null,
+    });
   });
 });

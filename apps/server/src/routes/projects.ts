@@ -1,12 +1,27 @@
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { getEnv } from '../config/env.js';
 import { getDb } from '../db/index.js';
-import { messages, projects, versions } from '../db/schema.js';
+import { messages, projects, usageLogs, versions } from '../db/schema.js';
 import { generateAppToken } from '../lib/crypto.js';
 import { buildPublishedUrl } from '../lib/domains.js';
 import { ensureSessionUser, type AppVariables } from '../middleware/auth.js';
+
+function roundUsd(value: number): number {
+  return Math.round((Number.isFinite(value) ? value : 0) * 1_000_000) / 1_000_000;
+}
+
+async function getProjectTotalSpentUsd(userId: string, projectId: string): Promise<number> {
+  const db = getDb();
+  const [row] = await db
+    .select({
+      totalSpent: sql<string>`COALESCE(SUM(${usageLogs.costUsd}), 0)`,
+    })
+    .from(usageLogs)
+    .where(and(eq(usageLogs.userId, userId), eq(usageLogs.projectId, projectId)));
+  return roundUsd(Number(row?.totalSpent ?? 0));
+}
 
 function withPublishedUrl<
   T extends {
@@ -46,24 +61,46 @@ projectRoutes.get('/', async (c) => {
   const user = c.get('user');
   const db = getDb();
 
-  const rows = await db
-    .select({
-      id: projects.id,
-      name: projects.name,
-      description: projects.description,
-      currentVersionId: projects.currentVersionId,
-      publishedSlug: projects.publishedSlug,
-      publishedVersionId: projects.publishedVersionId,
-      customDomain: projects.customDomain,
-      customDomainVerified: projects.customDomainVerified,
-      createdAt: projects.createdAt,
-      updatedAt: projects.updatedAt,
-    })
-    .from(projects)
-    .where(eq(projects.userId, user.id))
-    .orderBy(desc(projects.updatedAt));
+  const [rows, spendRows] = await Promise.all([
+    db
+      .select({
+        id: projects.id,
+        name: projects.name,
+        description: projects.description,
+        currentVersionId: projects.currentVersionId,
+        publishedSlug: projects.publishedSlug,
+        publishedVersionId: projects.publishedVersionId,
+        customDomain: projects.customDomain,
+        customDomainVerified: projects.customDomainVerified,
+        createdAt: projects.createdAt,
+        updatedAt: projects.updatedAt,
+      })
+      .from(projects)
+      .where(eq(projects.userId, user.id))
+      .orderBy(desc(projects.updatedAt)),
+    db
+      .select({
+        projectId: usageLogs.projectId,
+        totalSpent: sql<string>`COALESCE(SUM(${usageLogs.costUsd}), 0)`,
+      })
+      .from(usageLogs)
+      .where(and(eq(usageLogs.userId, user.id), isNotNull(usageLogs.projectId)))
+      .groupBy(usageLogs.projectId),
+  ]);
 
-  return c.json({ projects: rows.map(withPublishedUrl) });
+  const spentMap = new Map<string, number>();
+  for (const s of spendRows) {
+    if (s.projectId) {
+      spentMap.set(s.projectId, roundUsd(Number(s.totalSpent ?? 0)));
+    }
+  }
+
+  return c.json({
+    projects: rows.map((row) => ({
+      ...withPublishedUrl(row),
+      totalSpentUsd: spentMap.get(row.id) ?? 0,
+    })),
+  });
 });
 
 projectRoutes.post('/', async (c) => {
@@ -99,7 +136,17 @@ projectRoutes.post('/', async (c) => {
       updatedAt: projects.updatedAt,
     });
 
-  return c.json({ project: created ? withPublishedUrl(created) : null }, 201);
+  return c.json(
+    {
+      project: created
+        ? {
+            ...withPublishedUrl(created),
+            totalSpentUsd: 0,
+          }
+        : null,
+    },
+    201
+  );
 });
 
 projectRoutes.get('/:id', async (c) => {
@@ -120,7 +167,7 @@ projectRoutes.get('/:id', async (c) => {
     return c.json({ code: 'NOT_FOUND', message: '项目不存在' }, 404);
   }
 
-  const [msgList, verList] = await Promise.all([
+  const [msgList, verList, totalSpentUsd] = await Promise.all([
     db
       .select()
       .from(messages)
@@ -138,21 +185,25 @@ projectRoutes.get('/:id', async (c) => {
       .from(versions)
       .where(eq(versions.projectId, project.id))
       .orderBy(desc(versions.versionNum)),
+    getProjectTotalSpentUsd(user.id, project.id),
   ]);
 
   return c.json({
-    project: withPublishedUrl({
-      id: project.id,
-      name: project.name,
-      description: project.description,
-      currentVersionId: project.currentVersionId,
-      publishedSlug: project.publishedSlug,
-      publishedVersionId: project.publishedVersionId,
-      customDomain: project.customDomain,
-      customDomainVerified: project.customDomainVerified,
-      createdAt: project.createdAt,
-      updatedAt: project.updatedAt,
-    }),
+    project: {
+      ...withPublishedUrl({
+        id: project.id,
+        name: project.name,
+        description: project.description,
+        currentVersionId: project.currentVersionId,
+        publishedSlug: project.publishedSlug,
+        publishedVersionId: project.publishedVersionId,
+        customDomain: project.customDomain,
+        customDomainVerified: project.customDomainVerified,
+        createdAt: project.createdAt,
+        updatedAt: project.updatedAt,
+      }),
+      totalSpentUsd,
+    },
     messages: msgList,
     versions: verList,
   });
@@ -199,7 +250,13 @@ projectRoutes.patch('/:id', async (c) => {
     return c.json({ code: 'NOT_FOUND', message: '项目不存在' }, 404);
   }
 
-  return c.json({ project: withPublishedUrl(updated) });
+  const totalSpentUsd = await getProjectTotalSpentUsd(user.id, updated.id);
+  return c.json({
+    project: {
+      ...withPublishedUrl(updated),
+      totalSpentUsd,
+    },
+  });
 });
 
 projectRoutes.delete('/:id', async (c) => {
