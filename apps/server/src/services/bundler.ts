@@ -44,12 +44,12 @@ const IMPORT_MAP: Record<string, string> = {
   'react-dom': 'https://esm.sh/react-dom@19.1.0',
   'react-dom/': 'https://esm.sh/react-dom@19.1.0/',
   'react-dom/client': 'https://esm.sh/react-dom@19.1.0/client?deps=react@19.1.0',
-  'lucide-react': 'https://esm.sh/lucide-react@0.511.0?deps=react@19.1.0',
-  recharts: 'https://esm.sh/recharts@2.15.3?deps=react@19.1.0,react-dom@19.1.0',
+  'lucide-react': 'https://esm.sh/lucide-react@0.511.0?bundle&external=react&deps=react@19.1.0',
+  recharts: 'https://esm.sh/recharts@2.15.3?bundle&external=react,react-dom&deps=react@19.1.0,react-dom@19.1.0',
   clsx: 'https://esm.sh/clsx@2.1.1',
   'tailwind-merge': 'https://esm.sh/tailwind-merge@3.3.0',
   'date-fns': 'https://esm.sh/date-fns@4.1.0',
-  'framer-motion': 'https://esm.sh/framer-motion@12.16.0?deps=react@19.1.0,react-dom@19.1.0',
+  'framer-motion': 'https://esm.sh/framer-motion@12.43.0?bundle&external=react,react-dom&deps=react@19.1.0,react-dom@19.1.0',
 };
 
 export const SUPPORTED_PACKAGES = Object.keys(IMPORT_MAP).filter((k) => !k.endsWith('/'));

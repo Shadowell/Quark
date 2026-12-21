@@ -55,9 +55,9 @@ export function CompareTableSection({ onStart }: { onStart: () => void }) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y skin-border">
+          <tbody>
             {COMPARE_ROWS.map((row) => (
-              <tr key={row.label}>
+              <tr key={row.label} className="border-b skin-border last:border-b-0">
                 <td className="px-6 py-4 text-xs font-semibold text-slate-800 dark:text-slate-100">
                   {row.label}
                 </td>
@@ -129,7 +129,7 @@ export function FaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="mx-auto max-w-4xl px-6 sm:px-8 py-18 scroll-mt-16">
+    <section id="faq" className="mx-auto max-w-[1400px] px-6 sm:px-8 lg:px-10 py-18 scroll-mt-16">
       <div className="text-center mb-10">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider skin-accent-text">
           FAQ
@@ -139,29 +139,42 @@ export function FaqSection() {
         </h2>
       </div>
 
-      <div className="divide-y skin-border rounded-2xl border skin-border skin-surface overflow-hidden">
+      <div className="rounded-2xl border skin-border skin-surface overflow-hidden">
         {FAQ_ITEMS.map((item, idx) => {
           const open = openIdx === idx;
           return (
-            <div key={item.q}>
+            <div
+              key={item.q}
+              className="border-b skin-border last:border-b-0"
+            >
               <button
                 type="button"
                 onClick={() => setOpenIdx(open ? null : idx)}
                 aria-expanded={open}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+                className={cn(
+                  'flex w-full items-center justify-between gap-4 px-6 py-4.5 text-left transition-colors',
+                  open
+                    ? 'skin-accent-soft'
+                    : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
+                )}
               >
-                <span className="text-sm font-medium text-slate-900 dark:text-white">
+                <span
+                  className={cn(
+                    'text-sm sm:text-[15px] font-medium',
+                    open ? 'font-semibold' : 'text-slate-900 dark:text-white'
+                  )}
+                >
                   {item.q}
                 </span>
                 <ChevronDown
                   className={cn(
-                    'h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200',
-                    open && 'rotate-180'
+                    'h-4 w-4 shrink-0 transition-transform duration-200',
+                    open ? 'rotate-180 skin-accent-text' : 'text-slate-400'
                   )}
                 />
               </button>
               {open && (
-                <div className="px-5 pb-4 text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <div className="px-6 py-4 text-xs sm:text-[13.5px] text-slate-600 dark:text-slate-300 leading-relaxed border-t skin-border">
                   {item.a}
                 </div>
               )}

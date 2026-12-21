@@ -50,6 +50,18 @@ export default function App() {
     expect(result.html).toContain('type="importmap"');
     expect(result.html).toContain('https://esm.sh/react@19.1.0');
     expect(result.html).toContain('https://esm.sh/lucide-react@0.511.0');
+    const importMapMatch = /<script type="importmap">([\s\S]*?)<\/script>/.exec(result.html);
+    expect(importMapMatch).not.toBeNull();
+    const importMap = JSON.parse(importMapMatch![1]!) as { imports: Record<string, string> };
+    expect(importMap.imports['lucide-react']).toBe(
+      'https://esm.sh/lucide-react@0.511.0?bundle&external=react&deps=react@19.1.0'
+    );
+    expect(importMap.imports.recharts).toBe(
+      'https://esm.sh/recharts@2.15.3?bundle&external=react,react-dom&deps=react@19.1.0,react-dom@19.1.0'
+    );
+    expect(importMap.imports['framer-motion']).toBe(
+      'https://esm.sh/framer-motion@12.43.0?bundle&external=react,react-dom&deps=react@19.1.0,react-dom@19.1.0'
+    );
     expect(result.html).toContain('https://cdn.tailwindcss.com');
     expect(result.html).toContain('QUARK_RUNTIME_ERROR');
     expect(result.html).toContain('__QUARK_APP__');

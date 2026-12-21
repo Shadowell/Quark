@@ -8,7 +8,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   GeminiModelSpec,
   ImageAttachment,
@@ -21,7 +21,7 @@ import type {
 } from '../types';
 import { QUICK_SCENARIO_PILLS, type ShowcaseTemplate } from '../data/showcaseTemplates';
 import type { SkinId } from '../lib/skins';
-import { formatRelativeTime, formatUsd } from '../lib/utils';
+import { cn, formatRelativeTime, formatUsd } from '../lib/utils';
 import { AccountMenu } from './AccountMenu';
 import { BalancePill } from './BalancePill';
 import { Composer } from './Composer';
@@ -104,7 +104,31 @@ export function HomeView({
   const [attachments, setAttachments] = useState<ImageAttachment[]>([]);
   const [creating, setCreating] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [activeNav, setActiveNav] = useState<string>(NAV_LINKS[0]!.href);
   const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const ids = NAV_LINKS.map((l) => l.href.slice(1));
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          setActiveNav(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: '-88px 0px -55% 0px', threshold: 0.01 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const handleSubmit = async () => {
     const trimmed = prompt.trim();
@@ -148,16 +172,25 @@ export function HomeView({
             </span>
           </div>
 
-          <nav className="hidden xl:flex items-center gap-5 text-xs font-medium text-slate-600 dark:text-slate-300">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="hover:text-slate-900 dark:hover:text-white transition"
-              >
-                {link.label}
-              </a>
-            ))}
+          <nav className="hidden xl:flex items-center gap-2 xl:gap-3 text-[13px]">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeNav === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setActiveNav(link.href)}
+                  className={cn(
+                    'rounded-full px-3.5 py-1.5 whitespace-nowrap transition-colors',
+                    isActive
+                      ? 'skin-accent-soft font-semibold'
+                      : 'font-medium text-slate-600 hover:bg-black/[0.04] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white'
+                  )}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2">

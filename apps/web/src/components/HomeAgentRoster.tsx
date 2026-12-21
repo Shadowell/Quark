@@ -1,13 +1,9 @@
 import {
   ArrowRight,
   BarChart3,
-  Bot,
-  Code2,
-  Compass,
   Globe,
   Megaphone,
   Search,
-  ShieldCheck,
   Sparkles,
   Wrench,
 } from 'lucide-react';
@@ -19,9 +15,11 @@ export interface AgentProfile {
   roleEn: string;
   roleCn: string;
   isExtension?: boolean;
+  nameColor: string;
   avatarBg: string;
   avatarInk: string;
   cardGrad: string;
+  cardHoverRing?: string;
   summary: string;
   deliverables: string[];
   samplePrompt: string;
@@ -33,9 +31,11 @@ export const CORE_AGENTS: ReadonlyArray<AgentProfile> = [
     name: 'Maya',
     roleEn: 'Product Manager',
     roleCn: '产品规划与叙事',
-    avatarBg: 'bg-sky-100 dark:bg-sky-900/60',
-    avatarInk: 'text-sky-700 dark:text-sky-300',
-    cardGrad: 'from-sky-50 via-blue-50/60 to-transparent dark:from-sky-950/50 dark:via-blue-950/20',
+    nameColor: 'text-rose-600 dark:text-rose-400',
+    avatarBg: 'bg-rose-100/90 dark:bg-rose-950/70',
+    avatarInk: 'text-rose-600 dark:text-rose-300',
+    cardGrad: 'from-rose-50 via-pink-50/50 to-transparent dark:from-rose-950/50 dark:via-pink-950/20',
+    cardHoverRing: 'hover:border-rose-300/80 dark:hover:border-rose-700/70',
     summary: '将模糊需求拆解为清晰 PRD、页面章节结构、交互流程与验收清单，渲染为可展开 Plan Card。',
     deliverables: ['需求拆解 PRD', '章节与页面流', '转化路径规划'],
     samplePrompt:
@@ -46,9 +46,11 @@ export const CORE_AGENTS: ReadonlyArray<AgentProfile> = [
     name: 'Leo',
     roleEn: 'Architect',
     roleCn: '系统与数据架构',
-    avatarBg: 'bg-indigo-100 dark:bg-indigo-900/60',
-    avatarInk: 'text-indigo-700 dark:text-indigo-300',
-    cardGrad: 'from-indigo-50 via-slate-50/60 to-transparent dark:from-indigo-950/50 dark:via-slate-900/20',
+    nameColor: 'text-indigo-600 dark:text-indigo-400',
+    avatarBg: 'bg-indigo-100/90 dark:bg-indigo-950/70',
+    avatarInk: 'text-indigo-600 dark:text-indigo-300',
+    cardGrad: 'from-indigo-50 via-violet-50/50 to-transparent dark:from-indigo-950/50 dark:via-violet-950/20',
+    cardHoverRing: 'hover:border-indigo-300/80 dark:hover:border-indigo-700/70',
     summary: '规划组件目录树、Design Tokens 与云端 PostgreSQL 集合数据模型，兼顾可扩展与隔离安全。',
     deliverables: ['文件目录蓝图', 'Design Tokens', 'PG 数据集合模型'],
     samplePrompt:
@@ -59,9 +61,11 @@ export const CORE_AGENTS: ReadonlyArray<AgentProfile> = [
     name: 'Alex',
     roleEn: 'Engineer',
     roleCn: '全栈流式编码',
-    avatarBg: 'bg-emerald-100 dark:bg-emerald-900/60',
-    avatarInk: 'text-emerald-700 dark:text-emerald-300',
-    cardGrad: 'from-emerald-50 via-teal-50/60 to-transparent dark:from-emerald-950/50 dark:via-teal-950/20',
+    nameColor: 'text-blue-600 dark:text-blue-400',
+    avatarBg: 'bg-blue-100/90 dark:bg-blue-950/70',
+    avatarInk: 'text-blue-600 dark:text-blue-300',
+    cardGrad: 'from-blue-50 via-sky-50/50 to-transparent dark:from-blue-950/50 dark:via-sky-950/20',
+    cardHoverRing: 'hover:border-blue-300/80 dark:hover:border-blue-700/70',
     summary: '通过流式协议实时编写高质量 React 19 + TypeScript + Tailwind 代码，并接入标准云端 REST API。',
     deliverables: ['React 19 组件', '响应式交互 UI', '云端 REST 持久化'],
     samplePrompt:
@@ -72,9 +76,11 @@ export const CORE_AGENTS: ReadonlyArray<AgentProfile> = [
     name: 'Sam',
     roleEn: 'QA & Self-Healer',
     roleCn: '编译自愈与排障',
-    avatarBg: 'bg-amber-100 dark:bg-amber-900/60',
-    avatarInk: 'text-amber-700 dark:text-amber-300',
-    cardGrad: 'from-amber-50 via-orange-50/60 to-transparent dark:from-amber-950/50 dark:via-orange-950/20',
+    nameColor: 'text-amber-600 dark:text-amber-400',
+    avatarBg: 'bg-amber-100/90 dark:bg-amber-950/70',
+    avatarInk: 'text-amber-600 dark:text-amber-300',
+    cardGrad: 'from-amber-50 via-orange-50/50 to-transparent dark:from-amber-950/50 dark:via-orange-950/20',
+    cardHoverRing: 'hover:border-amber-300/80 dark:hover:border-amber-700/70',
     summary: '接管 esbuild 编译报错与 iframe 运行期异常，定位根因后自动回传修复（最多 2 轮闭环）。',
     deliverables: ['编译错误自愈', '运行期异常捕获', 'Fix with AI'],
     samplePrompt:
@@ -89,9 +95,11 @@ export const EXTENSION_AGENTS: ReadonlyArray<AgentProfile> = [
     roleEn: 'Growth Analytics',
     roleCn: '数据分析 · 扩展位',
     isExtension: true,
-    avatarBg: 'bg-slate-100 dark:bg-slate-800',
-    avatarInk: 'text-slate-600 dark:text-slate-300',
+    nameColor: 'text-teal-600 dark:text-teal-400',
+    avatarBg: 'bg-teal-100/80 dark:bg-teal-950/60',
+    avatarInk: 'text-teal-600 dark:text-teal-300',
     cardGrad: '',
+    cardHoverRing: 'hover:border-teal-300/70 dark:hover:border-teal-700/60',
     summary: '预留 GA4 事件追踪与转化漏斗分析插槽。',
     deliverables: ['GA4 预留'],
     samplePrompt: '',
@@ -102,9 +110,11 @@ export const EXTENSION_AGENTS: ReadonlyArray<AgentProfile> = [
     roleEn: 'SEO & GEO',
     roleCn: 'SEO & GEO · 扩展位',
     isExtension: true,
-    avatarBg: 'bg-slate-100 dark:bg-slate-800',
-    avatarInk: 'text-slate-600 dark:text-slate-300',
+    nameColor: 'text-fuchsia-600 dark:text-fuchsia-400',
+    avatarBg: 'bg-fuchsia-100/80 dark:bg-fuchsia-950/60',
+    avatarInk: 'text-fuchsia-600 dark:text-fuchsia-300',
     cardGrad: '',
+    cardHoverRing: 'hover:border-fuchsia-300/70 dark:hover:border-fuchsia-700/60',
     summary: '预留结构化元数据、llms.txt 与搜索优化插槽。',
     deliverables: ['SEO / GEO'],
     samplePrompt: '',
@@ -112,19 +122,109 @@ export const EXTENSION_AGENTS: ReadonlyArray<AgentProfile> = [
 ];
 
 function AgentIcon({ id, className }: { id: AgentProfile['id']; className?: string }) {
+  const baseProps = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    className,
+    'aria-hidden': true as const,
+  };
+
   switch (id) {
     case 'maya':
-      return <Compass className={className} />;
+      // 产品蓝图圆规 + 四角灵感星芒
+      return (
+        <svg {...baseProps}>
+          <circle cx="10.5" cy="6.2" r="2.1" fill="currentColor" fillOpacity="0.16" />
+          <path d="M9.4 8.1 5.2 19.5" />
+          <path d="M11.6 8.1 15.8 19.5" />
+          <path d="M7.1 14.3a8.8 8.8 0 0 0 6.8 0" />
+          <path
+            d="M18.6 3.5l.75 2.05L21.4 6.3l-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75.75-2.05z"
+            fill="currentColor"
+            fillOpacity="0.16"
+            strokeWidth="1.4"
+          />
+        </svg>
+      );
     case 'leo':
-      return <Code2 className={className} />;
+      // 等距三层建筑/数据库叠层与连接节点
+      return (
+        <svg {...baseProps}>
+          <path
+            d="M12 3.2 20 7.4 12 11.6 4 7.4 12 3.2Z"
+            fill="currentColor"
+            fillOpacity="0.16"
+          />
+          <path d="m4 12 8 4.2 8-4.2" />
+          <path d="m4 16.6 8 4.2 8-4.2" />
+          <circle cx="12" cy="7.4" r="1.2" fill="currentColor" stroke="none" />
+          <path d="M4 7.4v4.6" strokeWidth="1.5" opacity="0.7" />
+          <path d="M20 7.4v4.6" strokeWidth="1.5" opacity="0.7" />
+        </svg>
+      );
     case 'alex':
-      return <Bot className={className} />;
+      // 锐利代码双尖括号 + 居中流式闪电斜杠
+      return (
+        <svg {...baseProps}>
+          <rect
+            x="2.8"
+            y="4.2"
+            width="18.4"
+            height="15.6"
+            rx="4"
+            fill="currentColor"
+            fillOpacity="0.16"
+            strokeOpacity="0.45"
+          />
+          <path d="M8.6 9.3 5.9 12l2.7 2.7" />
+          <path d="M15.4 9.3 18.1 12l-2.7 2.7" />
+          <path d="M12.9 8.2 10.6 12.2h2.8l-2.3 3.6" strokeWidth="1.9" />
+        </svg>
+      );
     case 'sam':
-      return <ShieldCheck className={className} />;
+      // 六边形自愈护盾 + 精准校验对勾与脉冲点
+      return (
+        <svg {...baseProps}>
+          <path
+            d="M12 2.8 19.6 6.8v6.1c0 4.4-3.2 7.3-7.6 8.5-4.4-1.2-7.6-4.1-7.6-8.5V6.8L12 2.8Z"
+            fill="currentColor"
+            fillOpacity="0.16"
+          />
+          <path d="m8.6 12.1 2.3 2.4 4.7-4.8" strokeWidth="2" />
+          <circle cx="12" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
+        </svg>
+      );
     case 'nova':
-      return <BarChart3 className={className} />;
+      // 三柱阶梯增长柱状图 + 上扬趋势星弧
+      return (
+        <svg {...baseProps}>
+          <rect x="4" y="13.5" width="3.8" height="6.5" rx="1.1" fill="currentColor" fillOpacity="0.16" />
+          <rect x="10.1" y="10" width="3.8" height="10" rx="1.1" fill="currentColor" fillOpacity="0.16" />
+          <rect x="16.2" y="6.2" width="3.8" height="13.8" rx="1.1" fill="currentColor" fillOpacity="0.16" />
+          <path d="M4.2 10.8C8.2 9.4 11.4 7 15.8 3.8" />
+          <path d="M13 3.6h3.2v3.2" />
+        </svg>
+      );
     case 'vega':
-      return <Globe className={className} />;
+      // 轨道雷达球体 + 右上定位信标星
+      return (
+        <svg {...baseProps}>
+          <circle cx="11" cy="13" r="6.8" fill="currentColor" fillOpacity="0.16" />
+          <ellipse cx="11" cy="13" rx="3" ry="6.8" strokeWidth="1.4" />
+          <path d="M4.5 13h13" strokeWidth="1.4" />
+          <path d="M6.4 8.7c2.4-2.1 6.8-3.6 10.8-2.9" strokeWidth="1.5" opacity="0.8" />
+          <path
+            d="M19 3.2l.65 1.7 1.7.65-1.7.65L19 7.9l-.65-1.7-1.7-.65 1.7-.65.65-1.7Z"
+            fill="currentColor"
+            fillOpacity="0.25"
+            strokeWidth="1.3"
+          />
+        </svg>
+      );
   }
 }
 
@@ -137,7 +237,7 @@ export function HeroTeamCard({ onSelectAgent }: { onSelectAgent: (agent: AgentPr
 
       <div className="relative flex items-baseline justify-between gap-2 pb-4 border-b skin-border">
         <div>
-          <h3 className="font-editorial italic text-xl font-medium text-slate-900 dark:text-white">
+          <h3 className="text-[17px] font-bold tracking-tight text-slate-900 dark:text-white">
             你的 AI 团队
           </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -158,8 +258,9 @@ export function HeroTeamCard({ onSelectAgent }: { onSelectAgent: (agent: AgentPr
             onClick={() => onSelectAgent(member)}
             className={cn(
               'group flex items-start gap-2.5 rounded-2xl border skin-border p-3 text-left transition-all',
+              member.cardHoverRing,
               member.isExtension
-                ? 'border-dashed skin-muted opacity-80 hover:opacity-100'
+                ? 'border-dashed skin-muted opacity-85 hover:opacity-100'
                 : 'skin-surface hover:-translate-y-0.5 hover:shadow-sm'
             )}
           >
@@ -174,7 +275,7 @@ export function HeroTeamCard({ onSelectAgent }: { onSelectAgent: (agent: AgentPr
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1">
-                <span className="font-editorial italic text-sm font-medium text-slate-900 dark:text-white">
+                <span className={cn('text-[14.5px] font-bold tracking-tight', member.nameColor)}>
                   {member.name}
                 </span>
                 {member.isExtension && (
@@ -224,14 +325,17 @@ export function AgentMatrixSection({ onTryAgent }: { onTryAgent: (prompt: string
         {CORE_AGENTS.map((agent) => (
           <article
             key={agent.id}
-            className="flex flex-col rounded-2xl border skin-border skin-surface overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md"
+            className={cn(
+              'flex flex-col rounded-2xl border skin-border skin-surface overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md',
+              agent.cardHoverRing
+            )}
           >
             <div className={cn('h-24 bg-gradient-to-br p-5 flex items-end justify-between', agent.cardGrad)}>
               <div>
                 <p className="text-[10px] font-medium tracking-[0.14em] uppercase text-slate-500 dark:text-slate-400">
                   {agent.roleEn}
                 </p>
-                <h3 className="font-editorial italic text-2xl font-medium text-slate-900 dark:text-white leading-tight">
+                <h3 className={cn('text-[22px] font-bold tracking-tight leading-tight', agent.nameColor)}>
                   {agent.name}
                 </h3>
               </div>
