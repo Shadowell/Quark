@@ -136,6 +136,13 @@ export interface PublishResultResponse {
   path: string;
 }
 
+export interface UploadedAssetRef {
+  id: string;
+  filename: string;
+  url: string;
+  mimeType: string;
+}
+
 export interface DomainBindResponse {
   ok?: boolean;
   domain?: string;
@@ -285,6 +292,7 @@ export interface MessageMetadata {
   thoughts?: string;
   attachmentCount?: number;
   attachments?: Array<{ name?: string; mimeType: string; data?: string }>;
+  uploadedAssets?: UploadedAssetRef[];
   stylePreset?: StylePresetId;
   model?: string;
   thinkingLevel?: ThinkingLevel;

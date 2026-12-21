@@ -66,6 +66,15 @@ interface PublishPopoverProps {
     isPublished: boolean;
     hasUnpublishedChanges: boolean;
   }) => void;
+  onPublishSuccess?: (payload: {
+    url: string;
+    fallbackPath?: string | null;
+    slug: string;
+    versionNum: number;
+    isUpdate: boolean;
+    customDomain?: string | null;
+    customDomainVerified?: boolean;
+  }) => void;
 }
 
 export function PublishPopover({
@@ -78,6 +87,7 @@ export function PublishPopover({
   onNotifySuccess,
   onNotifyError,
   onStatusSummaryChange,
+  onPublishSuccess,
 }: PublishPopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -204,13 +214,27 @@ export function PublishPopover({
         slug: currentSlug,
       });
       setEditingSlug(false);
+      const wasPublished = isPublished;
       onProjectPatch({
         publishedSlug: res.slug,
         publishedVersionId: res.versionId,
         publishedUrl: res.url,
       });
-      onNotifySuccess(isPublished ? '已更新发布' : `已发布至 ${res.url}`);
-      await fetchInfo();
+      onNotifySuccess(wasPublished ? '已更新发布' : `已发布至 ${res.url}`);
+      if (onPublishSuccess) {
+        onPublishSuccess({
+          url: res.url,
+          fallbackPath: res.path || info?.fallbackPath || `/p/${res.slug}`,
+          slug: res.slug,
+          versionNum: activeVersion!.versionNum,
+          isUpdate: wasPublished,
+          customDomain: boundDomain,
+          customDomainVerified: boundDomainVerified,
+        });
+        onClose();
+      } else {
+        await fetchInfo();
+      }
     } catch (err) {
       if (err instanceof ApiError && (err.code === 'SLUG_TAKEN' || err.code === 'INVALID_SLUG')) {
         setEditingSlug(true);
@@ -451,10 +475,23 @@ export function PublishPopover({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <Globe className="h-3.5 w-3.5 shrink-0 text-blue-500" />
-                <span className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
-                  {currentSlug || 'loading'}
-                  <span className="text-slate-400 font-normal">.{baseDomain}</span>
-                </span>
+                {isPublished && displayUrl ? (
+                  <a
+                    href={displayUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="在新窗口打开访问"
+                    className="font-mono text-xs font-medium text-slate-900 hover:text-blue-600 hover:underline dark:text-slate-100 dark:hover:text-blue-400 truncate transition-colors"
+                  >
+                    {currentSlug}
+                    <span className="text-slate-400 font-normal">.{baseDomain}</span>
+                  </a>
+                ) : (
+                  <span className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
+                    {currentSlug || 'loading'}
+                    <span className="text-slate-400 font-normal">.{baseDomain}</span>
+                  </span>
+                )}
               </div>
               <button
                 type="button"

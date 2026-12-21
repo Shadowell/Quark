@@ -62,7 +62,8 @@ Instead of overwhelming users with manual `Team / Fast / Plan` switches or rigid
 | **Build, Preview & Code** | Code Editor (`Cmd/Ctrl + S` Live Recompile) | ✅ Done | File tree + dark monospace editor with instant rebuild |
 | **Build, Preview & Code** | Immutable Version Snapshots & One-Click Restore | ✅ Done | Every successful build creates `v1`, `v2`, … in PostgreSQL |
 | **Cloud Data & Publish** | Cloud PostgreSQL 16 REST Data API (`app_records`) | ✅ Done | Collection-scoped JSONB CRUD with `X-App-Token` isolation + `Data` tab |
-| **Cloud Data & Publish** | One-Click Wildcard Subdomain Publishing | ✅ Done | `https://<prefix>.quark.notenap.com`, editable prefix, unpublish, `/p/:slug` fallback |
+| **Cloud Data & Publish** | Cloud Project Image Asset Hosting (`project_assets`) | ✅ Done | Upload QR codes, mini-program codes, logos, or product photos in chat and embed exact hosted `/api/assets/:id` URLs directly into generated apps (CORS-safe for preview & subdomains) |
+| **Cloud Data & Publish** | One-Click Wildcard Subdomain Publishing | ✅ Done | `https://<prefix>.quark.notenap.com`, editable prefix, clickable live URL, post-publish success modal with open/copy CTAs, unpublish, `/p/:slug` fallback |
 | **Cloud Data & Publish** | Custom Domain Binding & Real DNS Verification | ✅ Done | Anchored Publish popover with CNAME/A guide & live `node:dns` verify |
 | **Cloud Data & Publish** | Publish Security Check Panel | ✅ Done | Real build readiness & hardcoded secret scan inside Publish popover |
 | **Cloud Data & Publish** | Source Archive ZIP Export | ✅ Done | Optional Vite + React 19 + Tailwind project ZIP download |

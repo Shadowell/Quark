@@ -98,5 +98,17 @@ export async function ensureSchema(): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS app_records_project_collection_idx
       ON app_records (project_id, collection, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS project_assets (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      filename TEXT NOT NULL,
+      mime_type TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      data_base64 TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS project_assets_project_created_idx
+      ON project_assets (project_id, created_at DESC);
   `);
 }

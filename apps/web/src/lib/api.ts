@@ -240,7 +240,15 @@ export async function streamChat({
       model,
       thinkingLevel,
       stylePreset,
-      ...(attachments && attachments.length > 0 ? { attachments } : {}),
+      ...(attachments && attachments.length > 0
+        ? {
+            attachments: attachments.map((a) => ({
+              mimeType: a.mimeType,
+              base64: a.base64,
+              ...(a.name ? { name: a.name } : {}),
+            })),
+          }
+        : {}),
       ...(runtimeError ? { runtimeError } : {}),
     }),
     signal,

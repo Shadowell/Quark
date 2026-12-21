@@ -134,6 +134,22 @@ export const appRecords = pgTable(
   ]
 );
 
+export const projectAssets = pgTable(
+  'project_assets',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    projectId: uuid('project_id')
+      .notNull()
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    filename: text('filename').notNull(),
+    mimeType: text('mime_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    dataBase64: text('data_base64').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('project_assets_project_created_idx').on(table.projectId, table.createdAt)]
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type ProjectRow = typeof projects.$inferSelect;
 export type MessageRow = typeof messages.$inferSelect;
@@ -141,3 +157,4 @@ export type VersionRow = typeof versions.$inferSelect;
 export type ProjectFileRow = typeof projectFiles.$inferSelect;
 export type UsageLogRow = typeof usageLogs.$inferSelect;
 export type AppRecordRow = typeof appRecords.$inferSelect;
+export type ProjectAssetRow = typeof projectAssets.$inferSelect;

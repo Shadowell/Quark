@@ -11,6 +11,7 @@ import { closeDb } from './db/index.js';
 import { ensureSchema } from './db/migrate.js';
 import { parseHostMatch } from './lib/domains.js';
 import { appDataRoutes } from './routes/appData.js';
+import { assetRoutes } from './routes/assets.js';
 import { authRoutes } from './routes/auth.js';
 import { billingRoutes } from './routes/billing.js';
 import { chatRoutes } from './routes/chat.js';
@@ -38,6 +39,7 @@ export function createApp(): Hono {
 
   app.route('/api', healthRoutes);
   app.route('/api/apps', appDataRoutes);
+  app.route('/api/assets', assetRoutes);
 
   // 通配符发布子域名（<slug>.quark.notenap.com）与自定义域名分发
   // 位于 /api/apps/* 与 /api/health 之后、SPA 静态资源托管之前

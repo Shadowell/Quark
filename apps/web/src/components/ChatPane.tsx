@@ -269,6 +269,9 @@ export function ChatPane({
           messages.map((msg) => {
             if (msg.role === 'user') {
               const previews = msg.attachmentPreviews ?? [];
+              const uploadedAssets = Array.isArray(msg.metadata?.uploadedAssets)
+                ? msg.metadata.uploadedAssets.filter((a) => Boolean(a && a.url))
+                : [];
               const metaAttCount =
                 typeof msg.metadata?.attachmentCount === 'number'
                   ? msg.metadata.attachmentCount
@@ -284,13 +287,34 @@ export function ChatPane({
                           <img
                             key={idx}
                             src={url}
-                            alt={`参考图 ${idx + 1}`}
+                            alt={`上传图片 ${idx + 1}`}
                             className="h-14 w-14 rounded-lg object-cover border border-slate-200 dark:border-slate-700"
                           />
                         ))}
                       </div>
                     )}
-                    {previews.length === 0 && metaAttCount > 0 && (
+                    {previews.length === 0 && uploadedAssets.length > 0 && (
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        {uploadedAssets.map((asset) => (
+                          <a
+                            key={asset.id || asset.url}
+                            href={asset.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={asset.filename || '查看原图'}
+                            className="block h-14 w-14 overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-blue-400 dark:border-slate-700 dark:bg-slate-900"
+                          >
+                            <img
+                              src={asset.url}
+                              alt={asset.filename || '上传图片'}
+                              loading="lazy"
+                              className="h-full w-full object-cover"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                    {previews.length === 0 && uploadedAssets.length === 0 && metaAttCount > 0 && (
                       <div className="flex justify-end">
                         <span className="text-[10px] text-slate-400">
                           已附带 {metaAttCount} 张参考图

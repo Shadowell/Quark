@@ -13,7 +13,7 @@ import {
   type ThinkingLevel,
 } from '../config/models.js';
 import { getDb } from '../db/index.js';
-import { appRecords, messages, projectFiles, projects, versions } from '../db/schema.js';
+import { appRecords, messages, projectAssets, projectFiles, projects, versions } from '../db/schema.js';
 import {
   buildPublishedUrl,
   generateShortPrefix,
@@ -22,6 +22,7 @@ import {
   verifyDomainDns,
 } from '../lib/domains.js';
 import { ensureSessionUser, type AppVariables } from '../middleware/auth.js';
+import { sanitizeAssetFilename, type ProjectAssetInfo } from './assets.js';
 import { runMultiAgentTurn } from '../services/agents.js';
 import { assertCanInvoke, QuotaError } from '../services/billing.js';
 import { bundleApp } from '../services/bundler.js';
@@ -33,6 +34,7 @@ const uuidSchema = z.string().uuid();
 const attachmentSchema = z.object({
   mimeType: z.enum(['image/png', 'image/jpeg', 'image/webp']),
   base64: z.string().min(1),
+  name: z.string().trim().max(120).optional(),
 });
 
 const chatBodySchema = z.object({
@@ -163,9 +165,12 @@ chatRoutes.post('/:id/chat', async (c) => {
   const rawStyle = parsed.data.stylePreset || 'auto';
   const stylePreset: StylePresetId = isValidStylePreset(rawStyle) ? rawStyle : 'auto';
 
-  const attachments: ImageAttachment[] | undefined = parsed.data.attachments;
+  const rawAttachments = parsed.data.attachments;
+  const attachmentsForGemini: ImageAttachment[] | undefined = rawAttachments?.map(
+    ({ mimeType, base64 }) => ({ mimeType, base64 })
+  );
   try {
-    validateAttachments(attachments);
+    validateAttachments(attachmentsForGemini);
   } catch (err) {
     return c.json(
       { code: 'INVALID_ATTACHMENT', message: err instanceof Error ? err.message : '附件校验失败' },
@@ -210,7 +215,70 @@ chatRoutes.post('/:id/chat', async (c) => {
 
   const nextVersionNum = (maxVerRows[0]?.maxNum ?? 0) + 1;
 
-  // 保存用户消息（仅记录附件数量与风格预设，不落库 base64 大图）
+  // 持久化本轮上传的图片资源到 project_assets（供生成页面通过真实 URL 直接 <img> 嵌入）
+  const newAssets: ProjectAssetInfo[] = [];
+  if (rawAttachments && rawAttachments.length > 0) {
+    for (let i = 0; i < rawAttachments.length; i++) {
+      const att = rawAttachments[i]!;
+      const filename = sanitizeAssetFilename(att.name, att.mimeType, i);
+      const sizeBytes = Buffer.from(att.base64, 'base64').length;
+      const [inserted] = await db
+        .insert(projectAssets)
+        .values({
+          projectId: project.id,
+          filename,
+          mimeType: att.mimeType,
+          sizeBytes,
+          dataBase64: att.base64,
+        })
+        .returning({
+          id: projectAssets.id,
+          filename: projectAssets.filename,
+          mimeType: projectAssets.mimeType,
+          sizeBytes: projectAssets.sizeBytes,
+        });
+      if (inserted) {
+        newAssets.push({
+          id: inserted.id,
+          filename: inserted.filename,
+          mimeType: inserted.mimeType,
+          sizeBytes: inserted.sizeBytes,
+          url: `${apiBase}/api/assets/${inserted.id}`,
+          isNewThisTurn: true,
+        });
+      }
+    }
+  }
+
+  // 读取项目最近 12 条历史图片元数据（绝不读取 dataBase64）
+  const historicalRows = await db
+    .select({
+      id: projectAssets.id,
+      filename: projectAssets.filename,
+      mimeType: projectAssets.mimeType,
+      sizeBytes: projectAssets.sizeBytes,
+    })
+    .from(projectAssets)
+    .where(eq(projectAssets.projectId, project.id))
+    .orderBy(desc(projectAssets.createdAt))
+    .limit(12);
+
+  const seenAssetIds = new Set(newAssets.map((a) => a.id));
+  const projectAssetsList: ProjectAssetInfo[] = [...newAssets];
+  for (const row of historicalRows) {
+    if (seenAssetIds.has(row.id)) continue;
+    seenAssetIds.add(row.id);
+    projectAssetsList.push({
+      id: row.id,
+      filename: row.filename,
+      mimeType: row.mimeType,
+      sizeBytes: row.sizeBytes,
+      url: `${apiBase}/api/assets/${row.id}`,
+      isNewThisTurn: false,
+    });
+  }
+
+  // 保存用户消息（仅记录轻量图片资源元数据，不落库 base64 大图）
   await db.insert(messages).values({
     projectId: project.id,
     role: 'user',
@@ -219,7 +287,13 @@ chatRoutes.post('/:id/chat', async (c) => {
       model,
       thinkingLevel,
       stylePreset,
-      attachmentCount: attachments?.length ?? 0,
+      attachmentCount: rawAttachments?.length ?? 0,
+      uploadedAssets: newAssets.map(({ id, filename, url, mimeType }) => ({
+        id,
+        filename,
+        url,
+        mimeType,
+      })),
       hasRuntimeError: Boolean(parsed.data.runtimeError),
     },
   });
@@ -251,7 +325,8 @@ chatRoutes.post('/:id/chat', async (c) => {
         model,
         thinkingLevel,
         stylePreset,
-        attachments,
+        attachments: attachmentsForGemini,
+        projectAssets: projectAssetsList,
         runtimeError: parsed.data.runtimeError,
         existingFiles,
         recentMessages: [...recentMessages].reverse(),
@@ -1179,6 +1254,50 @@ chatRoutes.get('/:id/collections', async (c) => {
           : row.lastUpdatedAt
             ? String(row.lastUpdatedAt)
             : null,
+    })),
+  });
+});
+
+/**
+ * GET /api/projects/:id/assets
+ * 返回该项目已上传的图片资源元数据列表（不含 dataBase64）
+ */
+chatRoutes.get('/:id/assets', async (c) => {
+  const user = c.get('user');
+  const projectId = c.req.param('id');
+  if (!uuidSchema.safeParse(projectId).success) {
+    return c.json({ code: 'INVALID_ID', message: '无效的项目 ID' }, 400);
+  }
+
+  const project = await ensureOwnedProject(user.id, projectId);
+  if (!project) {
+    return c.json({ code: 'NOT_FOUND', message: '项目不存在' }, 404);
+  }
+
+  const db = getDb();
+  const apiBase = deriveApiBase(c);
+  const rows = await db
+    .select({
+      id: projectAssets.id,
+      filename: projectAssets.filename,
+      mimeType: projectAssets.mimeType,
+      sizeBytes: projectAssets.sizeBytes,
+      createdAt: projectAssets.createdAt,
+    })
+    .from(projectAssets)
+    .where(eq(projectAssets.projectId, project.id))
+    .orderBy(desc(projectAssets.createdAt))
+    .limit(50);
+
+  return c.json({
+    projectId: project.id,
+    assets: rows.map((row) => ({
+      id: row.id,
+      filename: row.filename,
+      mimeType: row.mimeType,
+      sizeBytes: row.sizeBytes,
+      url: `${apiBase}/api/assets/${row.id}`,
+      createdAt: row.createdAt.toISOString(),
     })),
   });
 });

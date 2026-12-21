@@ -47,6 +47,7 @@ import { DataPane } from './DataPane';
 import { MorePluginsPane } from './MorePluginsPane';
 import { PreviewPane } from './PreviewPane';
 import { PublishPopover } from './PublishPopover';
+import { PublishSuccessModal, type PublishSuccessPayload } from './PublishSuccessModal';
 import { QuarkLogo } from './QuarkLogo';
 import { SkinPicker } from './SkinPicker';
 import { VersionsPane } from './VersionsPane';
@@ -150,6 +151,7 @@ export function WorkspaceView({
 
   // Publish popover
   const [publishOpen, setPublishOpen] = useState(false);
+  const [publishSuccessData, setPublishSuccessData] = useState<PublishSuccessPayload | null>(null);
   const [publishStatus, setPublishStatus] = useState<{
     isPublished: boolean;
     hasUnpublishedChanges: boolean;
@@ -874,6 +876,10 @@ export function WorkspaceView({
               onNotifySuccess={onNotifySuccess}
               onNotifyError={onNotifyError}
               onStatusSummaryChange={setPublishStatus}
+              onPublishSuccess={(payload) => {
+                setPublishStatus({ isPublished: true, hasUnpublishedChanges: false });
+                setPublishSuccessData(payload);
+              }}
             />
           </div>
 
@@ -1028,6 +1034,10 @@ export function WorkspaceView({
         </div>
       )}
 
+      <PublishSuccessModal
+        data={publishSuccessData}
+        onClose={() => setPublishSuccessData(null)}
+      />
     </div>
   );
 }

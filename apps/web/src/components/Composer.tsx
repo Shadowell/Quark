@@ -231,11 +231,11 @@ export function Composer({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={attachments.length >= MAX_ATTACHMENTS || disabled}
-            title={`上传参考图（最多 ${MAX_ATTACHMENTS} 张，PNG/JPEG/WebP ≤ 5MB）`}
+            title={`上传图片 / 二维码 / Logo（支持直接嵌入页面或作为参考图，最多 ${MAX_ATTACHMENTS} 张，PNG/JPEG/WebP ≤ 5MB）`}
             className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-40 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           >
             <ImagePlus className="h-3.5 w-3.5" />
-            {isHero && <span className="hidden sm:inline">参考图</span>}
+            {isHero && <span className="hidden sm:inline">图片/二维码</span>}
             {attachments.length > 0 && (
               <span className="text-[10px] font-medium text-blue-600 dark:text-blue-400">
                 {attachments.length}/{MAX_ATTACHMENTS}

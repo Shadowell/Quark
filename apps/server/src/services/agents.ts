@@ -9,6 +9,7 @@ import {
   type ImageAttachment,
 } from './gemini.js';
 import { mergeProjectFiles, parseSuggestionsText, StreamingQuarkParser } from './parser.js';
+import { formatProjectAssetsForPrompt, type ProjectAssetInfo } from '../routes/assets.js';
 
 export type IntentType = 'ask' | 'patch' | 'build';
 
@@ -110,6 +111,7 @@ export interface RunMultiAgentParams {
   thinkingLevel: ThinkingLevel;
   stylePreset: StylePresetId;
   attachments?: ImageAttachment[];
+  projectAssets?: ProjectAssetInfo[];
   runtimeError?: RuntimeErrorInput;
   existingFiles: VirtualFile[];
   recentMessages: Array<{ role: string; agentName: string | null; content: string }>;
@@ -240,6 +242,13 @@ ${modeGuidance}
 6. Write clean, strict TypeScript with proper props/types, responsive layout (desktop/tablet/mobile), accessible contrast, and real interactive behavior (no dead placeholder buttons).
 7. Avoid wrapping file contents in markdown code fences (\`\`\`) inside \`<quark_file>\`. Always close every tag completely.
 8. User-facing copy inside the generated app, \`<quark_summary>\`, and \`<quark_suggestions>\` should be in **Simplified Chinese** (unless the user explicitly wrote in English).
+9. **Uploaded User Image Assets (CRITICAL)**:
+   - When the user uploads a QR code, mini-program code, Logo, product photo, cover image, or avatar and asks to place/replace/use it on the page, you **MUST** directly render \`<img src="<EXACT_URL>" alt="..." />\` using the EXACT URL provided under \`Project Uploaded Image Assets\`.
+   - **NEVER** claim that a text-based code environment cannot read image bytes/pixel matrices.
+   - **NEVER** redraw a QR code using fake SVG squares/rectangles.
+   - **NEVER** overlay badges, corner tags, pills, or text on top of a QR code scanning area.
+   - For QR codes and Logos, use \`object-contain\` inside a clean white quiet-zone container so phones can reliably scan them.
+   - Only when the user provides a full-page screenshot or wireframe solely as layout inspiration should you treat it as visual reference instead of embedding the raw image.
 
 ## Flagship Editorial Landing Page Design Spec
 When building a **brand website, product launch, luxury house, hardware flagship, EV, drone, camera, or consumer landing page**, elevate the design to magazine / keynote quality instead of a SaaS dashboard:
@@ -296,7 +305,7 @@ export async function classifyIntent(params: {
       responseMimeType: 'application/json',
       systemInstruction: `Classify the user's message for Quark (AI React app builder) into exactly one intent:
 - "ask": Pure question, explanation, architecture advice, or code review without asking to create/edit the app.
-- "patch": Small targeted change (text/color/layout tweak, bug fix, add a single button/filter/modal) on an EXISTING app.
+- "patch": Small targeted change (text/color/layout tweak, bug fix, add a single button/filter/modal, OR replacing/inserting an uploaded QR code, mini-program code, Logo, or image asset) on an EXISTING app (existingFileCount > 0).
 - "build": Creating a new app from scratch, or major multi-page/data-model refactor.
 
 Return STRICT JSON only: {"intent":"ask"|"patch"|"build","reason":"brief Chinese reason (<=30 chars)"}`,
@@ -636,6 +645,9 @@ Keep tasks concise (3–6 items).`,
 Recent conversation:
 ${formatConversationContext(params.recentMessages)}
 
+Project Uploaded Image Assets:
+${formatProjectAssetsForPrompt(params.projectAssets ?? [])}
+
 User request:
 ${params.prompt}`,
     });
@@ -701,6 +713,9 @@ ${JSON.stringify(planCard, null, 2)}
 
 User request:
 ${params.prompt}
+
+Project Uploaded Image Assets:
+${formatProjectAssetsForPrompt(params.projectAssets ?? [])}
 
 Style preset: ${style.label} — ${style.promptHint}`,
     });
@@ -885,12 +900,18 @@ ${JSON.stringify(planCard, null, 2)}
 Architecture (Leo):
 ${JSON.stringify(archCard, null, 2)}
 
+Project Uploaded Image Assets:
+${formatProjectAssetsForPrompt(params.projectAssets ?? [])}
+
 ${params.existingFiles.length > 0 ? `Existing files (you may refine or replace):\n${formatFilesSnapshot(params.existingFiles, 45_000)}` : 'This is a new project.'}
 
 Generate the complete React 19 + TypeScript + Tailwind CSS application now.`
       : `Project: ${params.project.name}
 Recent conversation:
 ${formatConversationContext(params.recentMessages)}
+
+Project Uploaded Image Assets:
+${formatProjectAssetsForPrompt(params.projectAssets ?? [])}
 
 User request:
 ${params.prompt}
