@@ -40,7 +40,7 @@ Instead of overwhelming users with manual `Team / Fast / Plan` switches or rigid
 
 ## Feature Implementation Status
 
-> This table is maintained alongside code changes. Completed items are marked `✅ Done`; planned or reserved items are marked `⏳ Pending` and checked off as they ship.
+> This table is maintained alongside code changes. Completed items are marked `✅ Done`; unimplemented/reserved items are marked `⏳ Not Implemented` and checked off as they ship.
 
 | Category | Feature | Status | Notes |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ Instead of overwhelming users with manual `Team / Fast / Plan` switches or rigid
 | **Build, Preview & Code** | Server-Side `esbuild` Virtual-FS Bundler | ✅ Done | Fast multi-file React 19 + TSX + CSS → self-contained HTML |
 | **Build, Preview & Code** | Dual Self-Healing Loops (Compile Auto-Fix + Runtime Fix) | ✅ Done | Auto-retries compile errors up to 2 rounds; `QUARK_RUNTIME_ERROR` + `Fix with AI` |
 | **Build, Preview & Code** | Isolated Sandboxed Preview (`Desktop / Tablet / Mobile`) | ✅ Done | Strict `sandbox` without `allow-same-origin` |
-| **Build, Preview & Code** | Code Editor (`Cmd/Ctrl + S` Live Recompile) | ✅ Done | File tree + dark monospace editor with instant rebuild |
+| **Build, Preview & Code** | Code Editor (`Cmd/Ctrl + S` Live Recompile) | ✅ Done | File tree + dark monospace editor; editing a published version safely forks a new draft snapshot without touching the live site |
 | **Build, Preview & Code** | Immutable Version Snapshots & One-Click Restore | ✅ Done | Every successful build creates `v1`, `v2`, … in PostgreSQL |
 | **Cloud Data & Publish** | Cloud PostgreSQL 16 REST Data API (`app_records`) | ✅ Done | Collection-scoped JSONB CRUD with `X-App-Token` isolation + `Data` tab |
 | **Cloud Data & Publish** | Cloud Project Image Asset Hosting (`project_assets`) | ✅ Done | Upload QR codes, mini-program codes, logos, or product photos in chat and embed exact hosted `/api/assets/:id` URLs directly into generated apps (CORS-safe for preview & subdomains) |
@@ -68,22 +68,22 @@ Instead of overwhelming users with manual `Team / Fast / Plan` switches or rigid
 | **Cloud Data & Publish** | Publish Security Check Panel | ✅ Done | Real build readiness & hardcoded secret scan inside Publish popover |
 | **Cloud Data & Publish** | Source Archive ZIP Export | ✅ Done | Optional Vite + React 19 + Tailwind project ZIP download |
 | **Auth, Quota & Billing** | Guest `$10.00` Free Trial (No Registration Required) | ✅ Done | Auto-provisioned HttpOnly JWT session on first visit |
-| **Auth, Quota & Billing** | Real Token Metering & Atomic PG Row-Lock Deduction | ✅ Done | Tracks input, output & Gemini 4 `thoughtsTokens` with `NUMERIC(12,6)` |
+| **Auth, Quota & Billing** | Real Token Metering & Atomic PG Row-Lock Deduction | ✅ Done | Tracks input, output & Gemini 4 `thoughtsTokens` (`NUMERIC(12,6)`); live balance & spent amounts shown in header, workspace toolbar, and project cards |
 | **Auth, Quota & Billing** | HTTP `402` Quota Gate + Register & Seamless Project Claim | ✅ Done | Upgrades guest in-place inside a PG transaction + welcome bonus credits |
 | **Auth, Quota & Billing** | BYOK (Bring Your Own Gemini API Key) | ✅ Done | AES-256-GCM encrypted at rest, masked in UI responses |
 | **Cloud Infra & CI/CD** | Docker Compose + PostgreSQL 16 + Wildcard TLS Deployment | ✅ Done | Live on Tokyo VPS behind Nginx SNI + unbuffered SSE + Let's Encrypt wildcard cert |
 | **Cloud Infra & CI/CD** | GitHub Actions CI/CD Auto-Deploy (`.github/workflows/deploy.yml`) | ✅ Done | Automated typecheck/test/build CI gate followed by SSH deploy & health check |
-| **Growth & Extensions** | Analytics (GA4 / Traffic Metrics) | ⏳ Pending | Extensible Panel Slot reserved under toolbar `更多` |
-| **Growth & Extensions** | SEO Audit & Auto-Optimization | ⏳ Pending | Extensible Panel Slot reserved under toolbar `更多` |
-| **Growth & Extensions** | GEO (Generative Engine Optimization) | ⏳ Pending | Extensible Panel Slot reserved under toolbar `更多` |
-| **Growth & Extensions** | Ads / Google Ads Campaign Assistant | ⏳ Pending | Extensible Panel Slot reserved under toolbar `更多` |
-| **Future Enhancements** | Multi-Model Selector Re-Enabled & Per-Agent Routing | ⏳ Pending | 4-model registry already built; hidden via `ENABLED_GEMINI_MODELS` |
-| **Future Enhancements** | Automatic Per-Domain HTTPS Cert Issuance (Custom Domains) | ⏳ Pending | DNS verification live; automatic ACME cert provisioning pending |
-| **Future Enhancements** | Preview Visual Element Picker (Click-to-Edit) | ⏳ Pending | Select DOM element directly inside Preview to guide patches |
-| **Future Enhancements** | Race Mode (Parallel Multi-Variant Generation) | ⏳ Pending | Run 2+ candidates side-by-side and pick the winner |
-| **Future Enhancements** | Scheduled Tasks & Cron Automations | ⏳ Pending | Deferred past MVP |
-| **Future Enhancements** | External OAuth Connectors (GitHub / Stripe / Supabase) | ⏳ Pending | Deferred past MVP |
-| **Future Enhancements** | Voice Prompt Input | ⏳ Pending | Deferred past MVP |
+| **Growth & Extensions** | Analytics (GA4 / Traffic Metrics) | ⏳ Not Implemented | Extensible Panel Slot reserved under toolbar `更多` |
+| **Growth & Extensions** | SEO Audit & Auto-Optimization | ⏳ Not Implemented | Extensible Panel Slot reserved under toolbar `更多` |
+| **Growth & Extensions** | GEO (Generative Engine Optimization) | ⏳ Not Implemented | Extensible Panel Slot reserved under toolbar `更多` |
+| **Growth & Extensions** | Ads / Google Ads Campaign Assistant | ⏳ Not Implemented | Extensible Panel Slot reserved under toolbar `更多` |
+| **Future Enhancements** | Multi-Model Selector Re-Enabled & Per-Agent Routing | ⏳ Not Implemented | 4-model registry already built; hidden via `ENABLED_GEMINI_MODELS` |
+| **Future Enhancements** | Automatic Per-Domain HTTPS Cert Issuance (Custom Domains) | ⏳ Not Implemented | DNS verification live; automatic ACME cert provisioning pending |
+| **Future Enhancements** | Preview Visual Element Picker (Click-to-Edit) | ⏳ Not Implemented | Select DOM element directly inside Preview to guide patches |
+| **Future Enhancements** | Race Mode (Parallel Multi-Variant Generation) | ⏳ Not Implemented | Run 2+ candidates side-by-side and pick the winner |
+| **Future Enhancements** | Scheduled Tasks & Cron Automations | ⏳ Not Implemented | Deferred past MVP |
+| **Future Enhancements** | External OAuth Connectors (GitHub / Stripe / Supabase) | ⏳ Not Implemented | Deferred past MVP |
+| **Future Enhancements** | Voice Prompt Input | ⏳ Not Implemented | Deferred past MVP |
 
 ---
 
